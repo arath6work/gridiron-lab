@@ -1076,7 +1076,7 @@ function renderOverviewDashboard(){
  const turnovers=hasTurnovers?weekFinals.reduce((sum,g)=>sum+Number(g.awayStats.turnovers)+Number(g.homeStats.turnovers),0):null;
  setText('gl-kpi-turnovers',turnovers===null?'—':String(turnovers));
  setText('gl-kpi-turnovers-foot',turnovers===null?'Detalle por partido no disponible en el feed':'Pérdidas registradas en la semana');
- setText('gl-pulse-note',weekFinals.length?`Corte: ${weekFinals.length} partido(s) finalizado(s) de la semana ${snapshotWeek}. Los valores se actualizan al cambiar temporada y tipo de temporada.`:'Aún no hay resultados finalizados para construir el pulso semanal.');
+ setText('gl-pulse-note',weekFinals.length?`Corte: ${weekFinals.length} partido(s) finalizado(s) de la semana ${snapshotWeek} de la temporada más reciente.`:'Aún no hay resultados finalizados para construir el pulso semanal.');
 
  // Lo más destacado: todos los cálculos usan únicamente marcadores finales de la última semana con resultados.
  const highlights=$('#gl-highlights-list');
@@ -1094,7 +1094,8 @@ function renderOverviewDashboard(){
     return wr&&lr&&wr>lr?{game:g,winner,loser,winnerRank:wr,loserRank:lr,gap:wr-lr}:null;
    }).filter(Boolean).sort((a,b)=>b.gap-a.gap);
    const rankedUpset=upsets[0];
-   const matchup=(g)=>`${teamLogo(g.away)}<span>${g.awayName||teamName(g.away)}</span><span class="gl-vs">vs</span>${teamLogo(g.home)}<span>${g.homeName||teamName(g.home)}</span>`;
+   // Convención NFL: visitante @ local. El orden de los datos ya es away -> home.
+   const matchup=(g)=>`${teamLogo(g.away)}<span>${g.awayName||teamName(g.away)}</span><span class="gl-vs">@</span>${teamLogo(g.home)}<span>${g.homeName||teamName(g.home)}</span>`;
    const score=(g)=>`${Number(g.awayPts)} — ${Number(g.homePts)}`;
    const card=(label,g,meta,extra='')=>`<article class="gl-highlight"><div><span class="gl-highlight-label">${label}</span><div class="gl-highlight-match">${matchup(g)}</div><div class="gl-highlight-meta">${meta}${extra}</div></div><strong class="gl-highlight-score">${score(g)}</strong></article>`;
    let html=card('PARTIDO MÁS EXPLOSIVO',scoring,`${Number(scoring.awayPts)+Number(scoring.homePts)} puntos combinados · Semana ${scoring.week}`);
@@ -1239,6 +1240,19 @@ function loadSeason(){
  populateWeekFilter();
 renderGames();renderOffense();renderDefense();renderStandings();renderSortable('standings');renderSortable('offense');renderSortable('defense');renderPower();renderPlayoffs();renderMetrics();renderChart();renderOverviewDashboard();
 }
+// En Resumen no se muestran selectores globales: esa vista siempre usa la
+// temporada más reciente y el tipo regular. Los filtros siguen visibles en el resto.
+function syncOverviewHeaderControls(view){
+ const heading=document.querySelector('.page-heading');
+ if(heading) heading.classList.toggle('overview-no-filters',view==='overview');
+}
+if(!document.getElementById('gridiron-overview-filter-visibility')){
+ const style=document.createElement('style');
+ style.id='gridiron-overview-filter-visibility';
+ style.textContent='.page-heading.overview-no-filters .controls{display:none!important}';
+ document.head.appendChild(style);
+}
+
 // Conserva y restaura la pestaña activa inmediatamente, antes de cargar los datos.
 const ACTIVE_VIEW_KEY = 'gridiron-lab-active-view';
 const savedViewAtStartup = sessionStorage.getItem(ACTIVE_VIEW_KEY);
@@ -1254,12 +1268,18 @@ if(savedViewAtStartup){
   }
  }
 }
+syncOverviewHeaderControls(document.querySelector('.nav-item.active')?.dataset.view||'overview');
 document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{
  sessionStorage.setItem(ACTIVE_VIEW_KEY, btn.dataset.view);
  const seasonSelect=$('#season'); const latest=newestSeason();
- if(seasonSelect&&latest&&seasonSelect.value!==latest){seasonSelect.value=latest;loadSeason();}
+ const typeSelect=$('#game-type');
+ let reloadSeason=false;
+ if(seasonSelect&&latest&&seasonSelect.value!==latest){seasonSelect.value=latest;reloadSeason=true;}
+ if(btn.dataset.view==='overview'&&typeSelect&&typeSelect.value!=='REG'){typeSelect.value='REG';reloadSeason=true;}
+ if(reloadSeason)loadSeason();
  if(btn.dataset.view==='partidos') populateWeekFilter(true);
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b===btn));
+ syncOverviewHeaderControls(btn.dataset.view);
  if(window.matchMedia('(max-width:700px)').matches){
   const nav=btn.closest('.sidebar');
   if(nav){
@@ -1475,6 +1495,11 @@ document.head.insertAdjacentHTML('beforeend','<style>.team-link{border:0;backgro
   .subheading{font-size:11px;line-height:1.45;max-width:none}
   .controls{width:100%;min-width:0}
   .controls select{width:100%;min-height:42px}
+  /* Filtros globales: Temporada y tipo en una sola fila, solo en móvil. */
+  .page-heading .controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:end!important}
+  .page-heading .controls .control-group{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%!important;min-width:0!important;margin:0!important}
+  .page-heading .controls .control-group label{display:block!important;min-width:0!important;font-size:9px!important;line-height:1.2!important;white-space:normal!important}
+  .page-heading .controls .control-group select{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:42px!important;margin:0!important;box-sizing:border-box!important}
   .demo-banner{margin-bottom:18px;padding:10px 11px;font-size:10px;line-height:1.45}
   .section-head{align-items:flex-start;gap:8px;margin-bottom:12px}
   .section-head h2{font-size:25px;line-height:1.05}
