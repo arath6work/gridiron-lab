@@ -264,7 +264,7 @@ function gdCompareTable(g){
 function openGameDetail(game){
  ensureGameDetailModal();
  const modal=$('#game-detail-modal');
- $('#gd-title').innerHTML=`<span class="gd-matchup-team">${teamLogo(game.away)}<span>${game.awayName}</span></span><span class="gd-matchup-vs">vs</span><span class="gd-matchup-team">${teamLogo(game.home)}<span>${game.homeName}</span></span>`;
+ $('#gd-title').innerHTML=`<span class="gd-matchup-team">${teamLogo(game.away)}<span>${game.awayName}</span></span><span class="gd-matchup-vs">@</span><span class="gd-matchup-team">${teamLogo(game.home)}<span>${game.homeName}</span></span>`;
  const detailDateTime=gameLocalDateTime(game);
  $('#gd-sub').textContent=`Temporada ${game.season} · Semana ${game.week} · ${detailDateTime.date}${detailDateTime.time?` · ${detailDateTime.time}`:''} · ${game.status}`;
  const hasStats=!!(game.awayStats||game.homeStats);
