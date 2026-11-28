@@ -466,22 +466,42 @@ function renderStandings(){
  const columns=[['G','w'],['P','l'],['E','t'],['PCT','pct'],['LOCAL','local'],['VIS','visitor'],['DIV','division'],['CONF','conference'],['INTERCONF','interconference'],['PF','points'],['PC','pointsAllowed'],['DIF.','diff']];
  const head=$('#standings-head');
  if(head)head.innerHTML='<tr><th>#</th><th>EQUIPO</th><th>DIVISIÓN</th>'+columns.map(([label,key])=>`<th data-sort-table="standings" data-sort-key="${key}">${label}</th>`).join('')+'</tr>';
- const compare=(a,b)=>{
-   const av=sortValue(a,state.key),bv=sortValue(b,state.key);
-   const cmp=typeof av==='string'?String(av).localeCompare(String(bv)):((Number(av)||0)-(Number(bv)||0));
-   return (state.dir==='asc'?cmp:-cmp)||String(a.name).localeCompare(String(b.name));
+
+ // La columna # y el orden inicial usan el mismo criterio de desempate NFL
+ // que Playoff Picture. Los encabezados siguen permitiendo ordenar por otras métricas.
+ const leagueOrder=standingsLeagueOrder();
+ const orderForGroup=(group,scope)=>{
+  if(scope==='division')return playoffRankDivision(group);
+  if(scope==='conference')return standingsConferenceOrder(group[0]?.conf||'');
+  return leagueOrder;
+ };
+ const metricCompare=(a,b)=>{
+  const av=sortValue(a,state.key),bv=sortValue(b,state.key);
+  const cmp=typeof av==='string'?String(av).localeCompare(String(bv)):((Number(av)||0)-(Number(bv)||0));
+  return state.dir==='asc'?cmp:-cmp;
+ };
+ const sortGroup=(group,scope)=>{
+  const baseOrder=orderForGroup(group,scope);
+  const rank=new Map(baseOrder.map((team,index)=>[team.abbr,index]));
+  // El orden predeterminado de PCT descendente es el ranking oficial aplicable:
+  // división, conferencia (cabezas de serie) o liga con desempates entre conferencias.
+  if(state.key==='pct'&&state.dir==='desc'){
+   return [...group].sort((a,b)=>(rank.get(a.abbr)??999)-(rank.get(b.abbr)??999));
+  }
+  return [...group].sort((a,b)=>metricCompare(a,b)||((rank.get(a.abbr)??999)-(rank.get(b.abbr)??999))||String(a.name).localeCompare(String(b.name)));
  };
  const row=(t,i)=>{const r=t.standingRecords||{};return `<tr><td>${i+1}</td><td class="team-cell"><button class="team-link" data-team-profile="${t.abbr}" type="button">${teamLogo(t.abbr)}<span class="team-full-name">${t.name}</span> <span class="muted">${t.abbr}</span></button></td><td>${t.div}</td><td>${t.w}</td><td>${t.l}</td><td>${t.t}</td><td>${pct(t).toFixed(3)}</td><td>${recordText(r.local)}</td><td>${recordText(r.visitor)}</td><td>${recordText(r.division)}</td><td>${recordText(r.conference)}</td><td>${recordText(r.interconference)}</td><td>${fmt(t.points)}</td><td>${fmt(t.pointsAllowed)}</td><td class="${t.diff>0?'winner':t.diff<0?'loser':''}">${t.diff>0?'+':''}${fmt(t.diff)}</td></tr>`;};
  let html='';
  if(standingsView==='league'){
-   const sorted=[...teams].sort(compare);
+   const sorted=sortGroup(teams,'league');
    html=sorted.map(row).join('');
  }else{
    const groups=standingsView==='conference'
      ?[{key:'AFC',label:'Conferencia Americana (AFC)',teams:teams.filter(t=>t.conf==='AFC')},{key:'NFC',label:'Conferencia Nacional (NFC)',teams:teams.filter(t=>t.conf==='NFC')}]
      :divisions.map(d=>({key:d,label:d,teams:teams.filter(t=>t.div===d)}));
    html=groups.map(group=>{
-     const sorted=[...group.teams].sort(compare);
+     const scope=standingsView==='conference'?'conference':'division';
+     const sorted=sortGroup(group.teams,scope);
      if(!sorted.length)return '';
      return `<tr class="standings-group-row"><td colspan="15">${group.label}</td></tr>`+sorted.map(row).join('');
    }).join('');
@@ -786,6 +806,78 @@ function playoffConferenceOrder(conf){
  }
  const rest=playoffRankWildcard(conferenceTeams.filter(t=>!selectedSet.has(t.abbr)));
  return [...selected,...rest];
+}
+function standingsConferenceTieGroup(group){
+ if(group.length<=1)return [...group];
+ // Para un empate entre 3+ equipos de una conferencia, primero se ordena
+ // a los equipos de cada división con el desempate divisional. Después se
+ // comparan los primeros de cada división con el desempate Wild Card; el
+ // proceso se repite con los segundos, terceros, etc. Así no se compara
+ // directamente a dos clubes de una misma división como si fueran Wild Cards.
+ const divisionsInGroup=[...new Set(group.map(team=>team.div))];
+ const rankedByDivision=divisionsInGroup.map(division=>
+  playoffRankDivision(group.filter(team=>team.div===division))
+ );
+ const result=[];
+ const maxDepth=Math.max(0,...rankedByDivision.map(list=>list.length));
+ for(let depth=0;depth<maxDepth;depth++){
+  const candidates=rankedByDivision.map(list=>list[depth]).filter(Boolean);
+  result.push(...playoffRankWildcard(candidates));
+ }
+ return result;
+}
+function standingsConferenceOrder(conf){
+ const conferenceTeams=teams.filter(team=>team.conf===conf).sort((a,b)=>pct(b)-pct(a));
+ const groups=[];
+ for(const team of conferenceTeams){
+  const last=groups[groups.length-1];
+  if(last&&Math.abs(pct(last[0])-pct(team))<1e-9)last.push(team);
+  else groups.push([team]);
+ }
+ return groups.flatMap(standingsConferenceTieGroup);
+}
+function playoffInterconferenceTieCompare(a,b){
+ // La NFL no define una única siembra de playoffs entre conferencias.
+ // Para empates en la tabla global se usa un desempate de presentación
+ // interconferencia: enfrentamiento directo, rivales comunes (mínimo 4),
+ // fuerza de victoria, ranking combinado de puntos, diferencial y TD netos.
+ const head=playoffHeadToHead(a,b);
+ if(head!==null&&Math.abs(head-0.5)>1e-9)return head>0.5?-1:1;
+ const common=playoffCommonOpponents(a,b);
+ if(common.size>=4){
+  const ar=playoffCommonStats(a,common),br=playoffCommonStats(b,common);
+  if(ar.games>=4&&br.games>=4&&Math.abs(ar.record.pct-br.record.pct)>1e-9)return br.record.pct-ar.record.pct;
+ }
+ const as=playoffStats(a),bs=playoffStats(b);
+ if(Math.abs(as.strengthVictory-bs.strengthVictory)>1e-9)return bs.strengthVictory-as.strengthVictory;
+ const ranksA=playoffCombinedRanks(a).league,ranksB=playoffCombinedRanks(b).league;
+ if(ranksA!==ranksB)return ranksA-ranksB;
+ if(as.netAll!==bs.netAll)return bs.netAll-as.netAll;
+ if(as.netTD!==bs.netTD)return bs.netTD-as.netTD;
+ // Fallback de visualización para criterios no concluyentes / moneda al aire.
+ return (Number(b.diff)||0)-(Number(a.diff)||0)||(Number(b.points)||0)-(Number(a.points)||0)||String(a.name).localeCompare(String(b.name));
+}
+function standingsLeagueOrder(){
+ const conferenceRanks={
+  AFC:new Map(standingsConferenceOrder('AFC').map((team,index)=>[team.abbr,index])),
+  NFC:new Map(standingsConferenceOrder('NFC').map((team,index)=>[team.abbr,index]))
+ };
+ const sorted=[...teams].sort((a,b)=>pct(b)-pct(a));
+ const result=[];
+ for(const team of sorted){
+  const last=result[result.length-1];
+  if(last&&Math.abs(pct(last[0])-pct(team))<1e-9)last.push(team);
+  else result.push([team]);
+ }
+ return result.flatMap(group=>{
+  if(group.length<2)return group;
+  return [...group].sort((a,b)=>{
+   if(a.conf===b.conf){
+    return (conferenceRanks[a.conf]?.get(a.abbr)??999)-(conferenceRanks[b.conf]?.get(b.abbr)??999);
+   }
+   return playoffInterconferenceTieCompare(a,b);
+  });
+ });
 }
 (function installPlayoffTablesPresentation(){
  if(document.getElementById('playoff-two-tables-presentation'))return;
