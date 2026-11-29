@@ -1284,6 +1284,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  let reloadSeason=false;
  if(seasonSelect&&latest&&seasonSelect.value!==latest){seasonSelect.value=latest;reloadSeason=true;}
  if(btn.dataset.view==='overview'&&typeSelect&&typeSelect.value!=='REG'){typeSelect.value='REG';reloadSeason=true;}
+ if(btn.dataset.view==='playoffs'&&typeSelect&&typeSelect.value!=='REG'){typeSelect.value='REG';reloadSeason=true;}
  if(reloadSeason)loadSeason();
  if(btn.dataset.view==='partidos') populateWeekFilter(true);
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b===btn));
@@ -2230,4 +2231,37 @@ document.head.insertAdjacentHTML('beforeend','<style>.team-link{border:0;backgro
     }
   `;
   document.head.appendChild(style);
+})();
+
+
+/* AJUSTES DE INTERFAZ SOLICITADOS — títulos compactos y filtros por pestaña. */
+(function applyRequestedTabCleanup(){
+ if(document.getElementById('gridiron-requested-tab-cleanup'))return;
+ const style=document.createElement('style');
+ style.id='gridiron-requested-tab-cleanup';
+ style.textContent=`
+  /* Playoff Picture siempre usa temporada regular: ocultar solo el selector de tipo. */
+  body:has(#view-playoffs.active) .page-heading .control-group:has(#game-type){display:none!important}
+  body:has(#view-playoffs.active) .page-heading .controls{grid-template-columns:minmax(0,1fr)!important}
+  @media(max-width:700px){
+   /* El título de página ya identifica cada pestaña; eliminar el encabezado repetido. */
+   #view-partidos .section-head .eyebrow,
+   #view-partidos .section-head h2,
+   #view-estadisticas .section-head .eyebrow,
+   #view-estadisticas .section-head h2,
+   #view-tabla .section-head .eyebrow,
+   #view-tabla .section-head h2,
+   #view-playoffs .section-head .eyebrow,
+   #view-playoffs .section-head h2{display:none!important}
+   #view-partidos .section-head,
+   #view-estadisticas .section-head,
+   #view-tabla .section-head,
+   #view-playoffs .section-head{margin:0 0 12px!important;min-height:0!important}
+   /* En estadísticas se conserva el selector de categoría y se oculta el buscador. */
+   #view-estadisticas #stats-offense-panel .filter-row label:has(#offense-search),
+   #view-estadisticas #stats-defense-panel .filter-row label:has(#defense-search){display:none!important}
+   #view-estadisticas .filter-row{grid-template-columns:minmax(0,1fr)!important}
+  }
+ `;
+ document.head.appendChild(style);
 })();
