@@ -94,6 +94,31 @@ const views = {
   main.appendChild(view);
  }
 })();
+
+// Iconografía de navegación de Gridiron Lab. SVGs propios para mantener una apariencia uniforme.
+(function setupNavigationIcons(){
+ const icons={
+  overview:'<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m7.5 8.5 1.5 1.5 2.5-3M13.5 9h3M7.5 14l1.5 1.5 2.5-3M13.5 14.5h3"/>',
+  partidos:'<g transform="rotate(-35 12 12)"><path d="M12 2.8c4.1 0 7.4 4.1 7.4 9.2s-3.3 9.2-7.4 9.2-7.4-4.1-7.4-9.2 3.3-9.2 7.4-9.2Z"/><path d="M8.1 5.2c2.2 2.3 2.2 11.3 0 13.6M15.9 5.2c-2.2 2.3-2.2 11.3 0 13.6M10.2 9h3.6M10.2 12h3.6M10.2 15h3.6"/></g>',
+  estadisticas:'<path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12"/><path d="M3 20.5h18"/>',
+  tabla:'<path d="M3 20h18M4 20v-5h5v5M9.5 20v-9h5v9M15 20V5h5v15"/><path d="M6.5 12.5v-1M12 8.5v-1M17.5 3.5v-1"/>',
+  playoffs:'<rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-3h12v3M18 14v-2"/>',
+  comparador:'<path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6ZM17 6l-4 8h8l-4-8ZM8 21h8"/><path d="M3 14c.5 2 2 3 4 3s3.5-1 4-3M13 14c.5 2 2 3 4 3s3.5-1 4-3"/>'
+ };
+ document.querySelectorAll('.nav-item[data-view]').forEach(button=>{
+  const key=button.dataset.view,span=button.querySelector('span');
+  if(!icons[key]||!span)return;
+  span.innerHTML=`<svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]}</svg>`;
+  span.setAttribute('aria-hidden','true');
+  span.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:22px;min-width:22px;height:22px;flex:0 0 22px;';
+ });
+ if(!document.getElementById('gridiron-navigation-icons-style')){
+  const style=document.createElement('style');style.id='gridiron-navigation-icons-style';
+  style.textContent='.nav-item .nav-icon{display:block;width:20px;height:20px;flex:0 0 20px;stroke:currentColor;}' +
+   '@media(max-width:700px){.nav-item>span{width:22px!important;min-width:22px!important;height:22px!important;flex:0 0 22px!important}.nav-item .nav-icon{width:18px;height:18px;}}';
+  document.head.appendChild(style);
+ }
+})();
 function teamName(abbr){return teams.find(t=>t.abbr===abbr)?.name || abbr}
 function pct(t){
  const w=Number(t.w)||0, l=Number(t.l)||0, ties=Number(t.t)||0;
