@@ -229,6 +229,14 @@ function ensureGameDetailModal(){
   #game-detail-modal .gd-table td:first-child{text-align:left;font-size:11px}
   #game-detail-modal .gd-table td:nth-child(2),#game-detail-modal .gd-table td:nth-child(3){text-align:center;font-variant-numeric:tabular-nums}
   #game-detail-modal .gd-table .gd-team{display:block;width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:10px;line-height:1.2}
+  /* Historial de equipo: cuatro columnas legibles, sin aplastar Estado ni desbordar el modal */
+  #game-detail-modal .gd-history-table-wrap{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden}
+  #game-detail-modal table.gd-history-table{display:table;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+  #game-detail-modal .gd-history-table thead th,#game-detail-modal .gd-history-table tbody td{box-sizing:border-box!important;padding:10px 4px!important;text-align:center!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;font-size:11px!important}
+  #game-detail-modal .gd-history-table thead th:first-child,#game-detail-modal .gd-history-table tbody td:first-child{width:13%!important;text-align:left!important}
+  #game-detail-modal .gd-history-table thead th:nth-child(2),#game-detail-modal .gd-history-table tbody td:nth-child(2){width:39%!important;text-align:center!important}
+  #game-detail-modal .gd-history-table thead th:nth-child(3),#game-detail-modal .gd-history-table tbody td:nth-child(3){width:24%!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
+  #game-detail-modal .gd-history-table thead th:nth-child(4),#game-detail-modal .gd-history-table tbody td:nth-child(4){width:24%!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:10px!important}
   /* Refuerzo de layout: la ficha no debe modificar el ancho de las filas del calendario */
   #games-table{table-layout:fixed!important}
   #games-table tbody{width:100%!important;min-width:100%!important}
@@ -277,7 +285,7 @@ function openTeamHistory(abbr){
  const history=sortGames(games.filter(g=>g.home===abbr||g.away===abbr));
  $('#gd-title').textContent=`Historial · ${team.name}`;
  $('#gd-sub').textContent=`${team.w}-${team.l}-${team.t} · ${team.gp} partidos en temporada ${currentSeason()}`;
- $('#gd-content').innerHTML=`<div class="gd-tabs"><button class="active" type="button">Todos los partidos</button></div><table class="gd-table"><thead><tr><th>Semana</th><th>Rival</th><th>Marcador</th><th>Estado</th></tr></thead><tbody>${history.map(g=>{const home=g.home===abbr,opp=home?g.awayName:g.homeName,forPts=home?g.homePts:g.awayPts,against=home?g.awayPts:g.homePts;return `<tr class="gd-history-row" data-history-game="${g.gameId||''}"><td>W${g.week}</td><td>${home?'vs':'@'} ${opp}</td><td>${forPts??'—'} – ${against??'—'}</td><td>${g.status}</td></tr>`}).join('')||'<tr><td colspan="4">Sin partidos disponibles.</td></tr>'}</tbody></table>`;
+ $('#gd-content').innerHTML=`<div class="gd-tabs"><button class="active" type="button">Todos los partidos</button></div><div class="gd-history-table-wrap"><table class="gd-table gd-history-table"><colgroup><col style="width:13%"><col style="width:39%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr><th>Semana</th><th>Rival</th><th>Marcador</th><th>Estado</th></tr></thead><tbody>${history.map(g=>{const home=g.home===abbr,opp=home?g.awayName:g.homeName,forPts=home?g.homePts:g.awayPts,against=home?g.awayPts:g.homePts;return `<tr class="gd-history-row" data-history-game="${g.gameId||''}"><td>W${g.week}</td><td>${home?'vs':'@'} ${opp}</td><td>${forPts??'—'} – ${against??'—'}</td><td>${g.status}</td></tr>`}).join('')||'<tr><td colspan="4">Sin partidos disponibles.</td></tr>'}</tbody></table></div>`;
  modal.classList.add('open');
 }
 function closeGameDetail(){const modal=$('#game-detail-modal');if(modal)modal.classList.remove('open');}
