@@ -72,8 +72,28 @@ const views = {
   partidos:["Partidos","Resultados, calendario y registros de cada juego."],
   estadisticas:["Estadísticas de equipo","Compara la producción ofensiva y defensiva de los 32 equipos."],
   tabla:["Posiciones","Clasificación general, por conferencia y por división."],
-  playoffs:["Playoff Picture","Panorama de clasificación rumbo a la postemporada."]
+  playoffs:["Playoff Picture","Panorama de clasificación rumbo a la postemporada."],
+  comparador:["Comparador de equipos","Herramienta de análisis de enfrentamientos."]
 };
+// Nueva pestaña independiente; se crea desde app.js para no requerir cambios en index.html.
+(function setupComparatorView(){
+ const sidebar=document.querySelector('.sidebar');
+ const main=document.querySelector('.main');
+ if(sidebar&&!sidebar.querySelector('[data-view="comparador"]')){
+  const nav=document.createElement('button');
+  nav.className='nav-item';
+  nav.type='button';
+  nav.dataset.view='comparador';
+  nav.innerHTML='<span>⇄</span> Comparador de equipos';
+  sidebar.appendChild(nav);
+ }
+ if(main&&!document.getElementById('view-comparador')){
+  const view=document.createElement('section');
+  view.id='view-comparador';
+  view.className='view';
+  main.appendChild(view);
+ }
+})();
 function teamName(abbr){return teams.find(t=>t.abbr===abbr)?.name || abbr}
 function pct(t){
  const w=Number(t.w)||0, l=Number(t.l)||0, ties=Number(t.t)||0;
@@ -189,7 +209,7 @@ function renderDefense(){
 function ensureGameDetailModal(){
  if($('#game-detail-modal'))return;
  const style=document.createElement('style');
- style.textContent=`#game-detail-modal{position:fixed;inset:0;z-index:1000;background:rgba(3,9,14,.78);display:none;align-items:center;justify-content:center;padding:18px}#game-detail-modal.open{display:flex}#game-detail-modal .gd-card{width:min(980px,100%);max-height:90vh;overflow:auto;background:#111d27;color:#eaf0f4;border:1px solid #344654;border-radius:14px;padding:22px;box-shadow:0 20px 70px #0009}#game-detail-modal .gd-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}#game-detail-modal h2{margin:0 0 6px;font-size:clamp(20px,3vw,30px)}#game-detail-modal .gd-sub{color:#9eafbb;font-size:13px}#game-detail-modal button{cursor:pointer}#game-detail-modal .gd-close{border:1px solid #526675;background:#1a2a36;color:#fff;border-radius:8px;padding:8px 12px}#game-detail-modal .gd-score{font-size:24px;font-weight:800;color:#f0b323;margin:14px 0}#game-detail-modal .gd-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}#game-detail-modal .gd-tabs button{border:1px solid #415462;background:#1a2a36;color:#dce5eb;border-radius:8px;padding:8px 12px}#game-detail-modal .gd-tabs button.active{background:#f0b323;color:#101820;border-color:#f0b323}#game-detail-modal .gd-table{width:100%;border-collapse:collapse;font-size:13px}#game-detail-modal .gd-table th,#game-detail-modal .gd-table td{padding:10px 8px;border-bottom:1px solid #2a3a46;text-align:right}#game-detail-modal .gd-table th:first-child,#game-detail-modal .gd-table td:first-child{text-align:left}#game-detail-modal .gd-table th{color:#9eafbb;font-size:11px}#game-detail-modal .gd-team{color:#f0b323;background:none;border:0;padding:0;font:inherit;font-weight:700;text-align:left}#game-detail-modal .gd-history-row{cursor:pointer}#game-detail-modal .gd-history-row:hover,.game-clickable:hover{background:rgba(240,179,35,.08)}.game-clickable{cursor:pointer}.game-clickable:focus{outline:2px solid #f0b323;outline-offset:-2px}`;
+ style.textContent=`#game-detail-modal{position:fixed;inset:0;z-index:1000;background:rgba(3,9,14,.78);display:none;align-items:center;justify-content:center;padding:18px}#game-detail-modal.open{display:flex}#game-detail-modal .gd-card{width:min(980px,100%);max-height:90vh;overflow:auto;background:#111d27;color:#eaf0f4;border:1px solid #344654;border-radius:14px;padding:22px;box-shadow:0 20px 70px #0009}#game-detail-modal .gd-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}#game-detail-modal h2{margin:0 0 6px;font-size:clamp(20px,3vw,30px)}#game-detail-modal .gd-sub{color:#9eafbb;font-size:13px}#game-detail-modal button{cursor:pointer}#game-detail-modal .gd-close{border:1px solid #526675;background:#1a2a36;color:#fff;border-radius:8px;padding:8px 12px}#game-detail-modal .gd-comparator-prompt{margin-top:22px;padding:16px;border:1px solid #344c5b;border-radius:10px;background:#172936}#game-detail-modal .gd-comparator-prompt p{margin:0 0 13px;color:#eaf0f4;font-weight:650}#game-detail-modal .gd-comparator-actions{display:flex;gap:10px;flex-wrap:wrap}#game-detail-modal .gd-comparator-actions button{border:1px solid #526675;background:#203441;color:#f4f7f9;border-radius:8px;padding:10px 14px;font-weight:700}#game-detail-modal .gd-comparator-actions button[data-gd-comparator="yes"]{background:#f0b323;border-color:#f0b323;color:#101820}#game-detail-modal .gd-score{font-size:24px;font-weight:800;color:#f0b323;margin:14px 0}#game-detail-modal .gd-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}#game-detail-modal .gd-tabs button{border:1px solid #415462;background:#1a2a36;color:#dce5eb;border-radius:8px;padding:8px 12px}#game-detail-modal .gd-tabs button.active{background:#f0b323;color:#101820;border-color:#f0b323}#game-detail-modal .gd-table{width:100%;border-collapse:collapse;font-size:13px}#game-detail-modal .gd-table th,#game-detail-modal .gd-table td{padding:10px 8px;border-bottom:1px solid #2a3a46;text-align:right}#game-detail-modal .gd-table th:first-child,#game-detail-modal .gd-table td:first-child{text-align:left}#game-detail-modal .gd-table th{color:#9eafbb;font-size:11px}#game-detail-modal .gd-team{color:#f0b323;background:none;border:0;padding:0;font:inherit;font-weight:700;text-align:left}#game-detail-modal .gd-history-row{cursor:pointer}#game-detail-modal .gd-history-row:hover,.game-clickable:hover{background:rgba(240,179,35,.08)}.game-clickable{cursor:pointer}.game-clickable:focus{outline:2px solid #f0b323;outline-offset:-2px}`;
  style.textContent+=`\n/* Contraste del detalle de partido: evita que estilos globales claros se filtren al modal */\n#game-detail-modal .gd-card{background:#101c26;color:#edf3f7}\n#game-detail-modal .gd-table{background:#142431;color:#edf3f7;border-collapse:separate;border-spacing:0}\n#game-detail-modal .gd-table thead th{background:#243947!important;color:#f3f6f8!important;border-bottom:1px solid #526775!important}\n#game-detail-modal .gd-table tbody tr{background:#172936!important;color:#e8eff4!important}\n#game-detail-modal .gd-table tbody tr:nth-child(even){background:#1d303d!important}\n#game-detail-modal .gd-table tbody td{background:transparent!important;color:#e8eff4!important;border-bottom:1px solid #344956!important}\n#game-detail-modal .gd-table tbody td:first-child{color:#c6d2db!important;font-weight:600}\n#game-detail-modal .gd-table .gd-team{color:#ffc247!important}\n#game-detail-modal .gd-table .gd-team:hover{color:#ffda83!important;text-decoration:underline}\n#game-detail-modal .gd-sub{color:#b8c6d0!important}\n#game-detail-modal .gd-history-row:hover{background:#2a4050!important}\n#game-detail-modal .gd-tabs button{color:#e8eff4!important;background:#203441!important}\n#game-detail-modal .gd-tabs button.active{color:#17212a!important;background:#f0b323!important}\n#game-detail-modal .gd-close{color:#f4f7f9!important;background:#203441!important}\n#game-detail-modal .gd-score{color:#ffc247!important}\n
  /* Calendario: fecha y hora local */
  #games-table{width:100%}
@@ -259,7 +279,16 @@ function ensureGameDetailModal(){
  `;
  document.head.appendChild(style);
  const modal=document.createElement('div');modal.id='game-detail-modal';modal.innerHTML=`<div class="gd-card" role="dialog" aria-modal="true" aria-labelledby="gd-title"><div class="gd-top"><div><h2 id="gd-title">Estadísticas del partido</h2><div class="gd-sub" id="gd-sub"></div></div><button class="gd-close" type="button" data-gd-close>Cerrar ✕</button></div><div id="gd-content"></div></div>`;
- modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-gd-close]'))closeGameDetail();});
+ modal.addEventListener('click',e=>{
+  const choice=e.target.closest('[data-gd-comparator]');
+  if(choice){
+   const go=choice.dataset.gdComparator==='yes';
+   closeGameDetail();
+   if(go) document.querySelector('.nav-item[data-view="comparador"]')?.click();
+   return;
+  }
+  if(e.target===modal||e.target.closest('[data-gd-close]'))closeGameDetail();
+ });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGameDetail();});
  document.body.appendChild(modal);
 }
@@ -269,14 +298,21 @@ function gdCompareTable(g){
  const rows=[['Puntos',g.awayPts,g.homePts],['Pase neto (yds)',teamStat(a,'passNet'),teamStat(h,'passNet')],['Pase bruto (yds)',a.pass??a.passGross,h.pass??h.passGross],['Completos / intentos',`${gdNum(a.passComp)} / ${gdNum(a.passAtt)}`,`${gdNum(h.passComp)} / ${gdNum(h.passAtt)}`],['TD por pase',a.passTD,h.passTD],['Intercepciones',a.interceptions,h.interceptions],['Capturas permitidas',a.sacksAllowed,h.sacksAllowed],['Carrera (yds)',a.rush,h.rush],['Acarreos',a.rushAtt,h.rushAtt],['TD por carrera',a.rushTD,h.rushTD],['Recepciones',a.receptions,h.receptions],['Yardas recibidas',a.receiving,h.receiving],['TD por recepción',a.receivingTD,h.receivingTD],['Primeros downs',a.firstDowns,h.firstDowns],['3er down',`${gdNum(a.thirdDownConv)} / ${gdNum(a.thirdDownAtt)}`,`${gdNum(h.thirdDownConv)} / ${gdNum(h.thirdDownAtt)}`],['4to down',`${gdNum(a.fourthDownConv)} / ${gdNum(a.fourthDownAtt)}`,`${gdNum(h.fourthDownConv)} / ${gdNum(h.fourthDownAtt)}`],['Castigos (yds)',`${gdNum(a.penalties)} (${gdNum(a.penaltyYards)})`,`${gdNum(h.penalties)} (${gdNum(h.penaltyYards)})`],['Turnovers',a.turnovers,h.turnovers],['Jugadas',a.plays,h.plays],['EPA',a.epa==null?'—':Number(a.epa).toFixed(1),h.epa==null?'—':Number(h.epa).toFixed(1)]];
  return `<table class="gd-table"><thead><tr><th>Estadística</th><th><button class="gd-team" data-team-history="${g.away}">${teamLogo(g.away)}<span class="gd-team-name">${g.awayName}</span><span class="gd-team-abbr">${g.away}</span></button></th><th><button class="gd-team" data-team-history="${g.home}">${teamLogo(g.home)}<span class="gd-team-name">${g.homeName}</span><span class="gd-team-abbr">${g.home}</span></button></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${typeof r[1]==='number'?gdNum(r[1]):r[1]??'—'}</td><td>${typeof r[2]==='number'?gdNum(r[2]):r[2]??'—'}</td></tr>`).join('')}</tbody></table>`;
 }
+function gameIsPregameWithoutStats(game){
+ const status=String(game?.status||'').trim().toUpperCase();
+ const pregameStatuses=['PROGRAMADO','SCHEDULED','PREGAME','PRE-GAME','UPCOMING','NOT STARTED','NS'];
+ const hasStats=[game?.awayStats,game?.homeStats].some(stats=>stats&&typeof stats==='object'&&Object.keys(stats).length>0);
+ return !hasStats && pregameStatuses.includes(status);
+}
 function openGameDetail(game){
  ensureGameDetailModal();
  const modal=$('#game-detail-modal');
  $('#gd-title').innerHTML=`<span class="gd-matchup-team">${teamLogo(game.away)}<span>${game.awayName}</span></span><span class="gd-matchup-vs">@</span><span class="gd-matchup-team">${teamLogo(game.home)}<span>${game.homeName}</span></span>`;
  const detailDateTime=gameLocalDateTime(game);
  $('#gd-sub').textContent=`Temporada ${game.season} · Semana ${game.week} · ${detailDateTime.date}${detailDateTime.time?` · ${detailDateTime.time}`:''} · ${game.status}`;
- const hasStats=!!(game.awayStats||game.homeStats);
- $('#gd-content').innerHTML=`<div class="gd-score">${game.awayPts??'—'} — ${game.homePts??'—'}</div>${hasStats?gdCompareTable(game):'<p class="gd-sub">Las estadísticas detalladas de este partido todavía no están disponibles en la fuente de datos.</p>'}`;
+ const hasStats=[game.awayStats,game.homeStats].some(stats=>stats&&typeof stats==='object'&&Object.keys(stats).length>0);
+ const showComparatorPrompt=gameIsPregameWithoutStats(game);
+ $('#gd-content').innerHTML=`<div class="gd-score">${game.awayPts??'—'} — ${game.homePts??'—'}</div>${hasStats?gdCompareTable(game):`<p class="gd-sub">Las estadísticas detalladas de este partido todavía no están disponibles en la fuente de datos.</p>${showComparatorPrompt?'<div class="gd-comparator-prompt"><p>¿Quieres navegar a la herramienta de comparación de equipos?</p><div class="gd-comparator-actions"><button type="button" data-gd-comparator="yes">Sí, ir al comparador</button><button type="button" data-gd-comparator="no">No, cerrar</button></div></div>':''}`}`;
  modal.classList.add('open');
 }
 function openTeamHistory(abbr){
