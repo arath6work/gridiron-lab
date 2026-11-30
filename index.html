@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="SPORTSLAB: análisis, estadísticas y tendencias de NFL en Gridiron Lab.">
   <title>SPORTSLAB | Gridiron Lab — NFL Analytics</title>
-  <link rel="stylesheet" href="styles.css?v=20261130-identity">
+  <link rel="stylesheet" href="styles.css?v=20261130-admin-v1">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -33,6 +33,7 @@
       <button class="nav-item" data-view="estadisticas"><span>▤</span> Estadísticas de equipo</button>
       <button class="nav-item" data-view="tabla"><span>▦</span> Posiciones</button>
       <button class="nav-item" data-view="playoffs"><span>⌁</span> Playoff Picture</button>
+      <button class="nav-item" data-view="administracion" type="button" hidden><span>⚙</span> Administración</button>
       
     </aside>
 
@@ -98,6 +99,122 @@
         <p class="muted playoff-disclaimer">Esta sección se convertirá en una proyección calculada a partir de récords, desempates y calendario restante cuando conectemos los datos oficiales.</p>
       </section>
 
+      <section id="view-administracion" class="view" aria-labelledby="admin-page-title">
+        <div class="admin-heading">
+          <div>
+            <p class="admin-eyebrow">ÁREA PRIVADA</p>
+            <h2 id="admin-page-title">Administración</h2>
+            <p class="admin-subtitle">Cuentas y accesos de SPORTSLAB.</p>
+          </div>
+          <button class="admin-refresh" id="admin-refresh" type="button">Actualizar</button>
+        </div>
+
+        <div class="admin-message" id="admin-message" role="status" aria-live="polite" hidden></div>
+
+        <div class="admin-summary-grid">
+          <article class="admin-summary-card">
+            <span>USUARIOS</span>
+            <strong id="admin-total-users">—</strong>
+            <small>Cuentas registradas</small>
+          </article>
+          <article class="admin-summary-card">
+            <span>PREMIUM ACTIVOS</span>
+            <strong id="admin-premium-users">—</strong>
+            <small>Con acceso vigente</small>
+          </article>
+          <article class="admin-summary-card">
+            <span>CÓDIGOS DISPONIBLES</span>
+            <strong id="admin-available-gifts">—</strong>
+            <small>Listos para canjear</small>
+          </article>
+          <article class="admin-summary-card admin-summary-price">
+            <span>PRECIO MENSUAL</span>
+            <strong id="admin-monthly-price">Por definir</strong>
+            <small>Sin cobros configurados</small>
+          </article>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Secciones de administración">
+          <button class="admin-tab active" type="button" data-admin-tab="users" role="tab" aria-selected="true">Usuarios</button>
+          <button class="admin-tab" type="button" data-admin-tab="gifts" role="tab" aria-selected="false">Códigos de regalo</button>
+        </div>
+
+        <section class="admin-content-panel" id="admin-users-panel" aria-label="Usuarios">
+          <div class="admin-panel-heading">
+            <div>
+              <h3>Usuarios</h3>
+              <p>Consulta las cuentas y administra sus accesos.</p>
+            </div>
+            <label class="admin-search">
+              <span>Buscar usuario</span>
+              <input id="admin-user-search" type="search" placeholder="Correo o nombre">
+            </label>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>CUENTA</th><th>PLAN</th><th>REGISTRO</th><th>ACCIÓN</th></tr></thead>
+              <tbody id="admin-users-body"><tr><td colspan="4" class="admin-empty">Conectando…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="admin-pagination">
+            <span id="admin-users-page">—</span>
+            <div>
+              <button id="admin-users-previous" type="button" disabled>Anterior</button>
+              <button id="admin-users-next" type="button" disabled>Siguiente</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-content-panel" id="admin-gifts-panel" aria-label="Códigos de regalo" hidden>
+          <div class="admin-gift-create">
+            <div class="admin-panel-heading">
+              <div>
+                <h3>Crear código</h3>
+                <p>El código se muestra una sola vez al generarlo.</p>
+              </div>
+            </div>
+            <form id="admin-gift-form" class="admin-gift-form">
+              <label>Duración
+                <select id="admin-gift-duration">
+                  <option value="1">1 mes</option>
+                  <option value="3">3 meses</option>
+                  <option value="6">6 meses</option>
+                  <option value="12">12 meses</option>
+                  <option value="permanent">Permanente</option>
+                </select>
+              </label>
+              <label>Usos permitidos
+                <input id="admin-gift-uses" type="number" min="1" max="1000" value="1" required>
+              </label>
+              <button class="admin-primary-button" id="admin-gift-submit" type="submit">Crear código</button>
+            </form>
+            <div class="admin-generated-code" id="admin-generated-code" hidden>
+              <div>
+                <strong>Código nuevo</strong>
+                <p>Guárdalo ahora. No se podrá volver a consultar completo.</p>
+              </div>
+              <div class="admin-code-copy">
+                <input id="admin-generated-code-value" type="text" readonly aria-label="Código generado">
+                <button id="admin-copy-code" type="button">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-panel-heading admin-gift-list-heading">
+            <div>
+              <h3>Códigos creados</h3>
+              <p>Solo se muestra su duración, uso y estado.</p>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>DURACIÓN</th><th>CANJES</th><th>ESTADO</th><th>VENCE</th><th>ACCIÓN</th></tr></thead>
+              <tbody id="admin-gifts-body"><tr><td colspan="5" class="admin-empty">Todavía no hay códigos.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
       <footer><span>SPORTSLAB</span><span>Gridiron Lab · Análisis de NFL</span><span>Fuente de datos: nflverse</span></footer>
     </main>
   </div>
@@ -137,9 +254,39 @@
     <p class="account-feedback" id="account-feedback" role="status" aria-live="polite"></p>
   </dialog>
 
+  <dialog class="admin-dialog" id="admin-grant-dialog" aria-labelledby="admin-grant-title">
+    <form id="admin-grant-form">
+      <div class="admin-dialog-head">
+        <div>
+          <p class="admin-eyebrow">ACCESO PREMIUM</p>
+          <h2 id="admin-grant-title">Dar Premium</h2>
+        </div>
+        <button class="admin-dialog-close" id="admin-grant-cancel" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <p class="admin-dialog-user" id="admin-grant-user">Cuenta seleccionada</p>
+      <label>Duración
+        <select id="admin-grant-duration">
+          <option value="1">1 mes</option>
+          <option value="3">3 meses</option>
+          <option value="6">6 meses</option>
+          <option value="12">12 meses</option>
+          <option value="permanent">Permanente</option>
+        </select>
+      </label>
+      <label>Nota (opcional)
+        <input id="admin-grant-note" type="text" maxlength="200" placeholder="Motivo de la cortesía">
+      </label>
+      <div class="admin-dialog-actions">
+        <button class="admin-secondary-button" id="admin-grant-cancel-bottom" type="button">Cancelar</button>
+        <button class="admin-primary-button" id="admin-grant-submit" type="submit">Confirmar acceso</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=20261130-admin-v1"></script>
   <script src="app.js?v=20261112-mobile-v3"></script>
+  <script src="admin.js?v=20261130-admin-v1"></script>
 </body>
 </html>
