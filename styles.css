@@ -299,3 +299,46 @@ td.sorted-column {
  .brand{font-size:15px;gap:7px}
  .brand-mark{width:32px;height:32px;flex-basis:32px}
 }
+
+
+/* SPORTSLAB account and authentication UI */
+.top-actions{display:flex;align-items:center;gap:16px}
+.account-trigger{border:1px solid #d2d9e2;background:#fff;color:#17233f;border-radius:7px;padding:9px 14px;font-size:11px;font-weight:800;letter-spacing:.2px}
+.account-trigger:hover{border-color:#2f68d8;color:#214fae}
+.account-dialog{width:min(440px,calc(100vw - 28px));max-width:none;border:1px solid #d8dee8;border-radius:16px;padding:24px;background:#fff;color:#17202d;box-shadow:0 24px 80px #0b163055}
+.account-dialog::backdrop{background:#07111dcc;backdrop-filter:blur(3px)}
+.account-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.account-dialog-head h2{font-family:'Barlow Condensed',sans-serif;font-size:32px;margin:0;color:#17233f}
+.account-dialog-head .eyebrow{color:#2454b6}
+.account-close{width:34px;height:34px;border:0;border-radius:50%;background:#f0f3f7;color:#263548;font-size:24px;line-height:1}
+.account-config-note{padding:13px 14px;background:#f3f6fb;border:1px solid #dce5f3;border-radius:9px;color:#475569;font-size:12px;line-height:1.55}
+.account-form{display:grid;gap:9px}
+.account-form-intro{font-size:12px;color:#667085;line-height:1.5;margin:0 0 4px}
+.account-form label{font-size:11px;color:#344054;font-weight:700;margin-top:5px}
+.account-form input{width:100%;padding:12px;border:1px solid #cfd7e2;border-radius:8px;background:#fff;color:#17202d;font:inherit;font-size:13px;outline:none}
+.account-form input:focus{border-color:#2f68d8;box-shadow:0 0 0 3px #2f68d822}
+.account-submit{margin-top:8px;padding:12px 14px;border:0;border-radius:8px;background:#214fae;color:#fff;font-size:13px;font-weight:800}
+.account-submit:hover{background:#183f91}
+.account-submit:disabled,.account-signout:disabled{opacity:.6;cursor:wait}
+.account-mode-toggle{border:0;background:transparent;color:#2454b6;font-size:12px;font-weight:700;padding:8px}
+.account-panel{border:1px solid #e0e5ec;border-radius:10px;padding:14px}
+.account-user-email{color:#344054;font-weight:700;font-size:13px;overflow-wrap:anywhere;margin:0 0 14px}
+.account-plan-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e8edf2;border-bottom:1px solid #e8edf2}
+.account-plan-label{font-size:10px;color:#667085;font-weight:800;letter-spacing:1.2px}
+.account-plan-badge{font-size:10px;font-weight:900;letter-spacing:.8px;padding:6px 9px;border-radius:5px;background:#eef2f6;color:#465467}
+.account-plan-badge[data-tier="premium"]{background:#e9f7d5;color:#386400}
+.account-plan-badge[data-tier="unknown"]{background:#fff2d5;color:#8b5b00}
+.account-plan-description{font-size:12px;color:#667085;line-height:1.55;margin:12px 0}
+.account-signout{border:1px solid #d3dbe5;background:#fff;color:#3c4a5c;border-radius:7px;padding:9px 12px;font-size:11px;font-weight:800}
+.account-feedback{min-height:16px;margin:12px 0 0;font-size:11px;line-height:1.5;color:#667085}
+.account-feedback[data-kind="error"]{color:#b42318}
+.account-feedback[data-kind="success"]{color:#157347}
+@media(max-width:1050px){
+ .top-actions{display:flex}
+ .top-actions>.eyebrow{display:none}
+}
+@media(max-width:700px){
+ .top-actions{display:flex!important;gap:7px}
+ .account-trigger{padding:8px 10px;font-size:10px}
+ .account-dialog{padding:19px}
+}

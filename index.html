@@ -19,7 +19,10 @@
       <span class="brand-wordmark">SPORTS<span class="brand-accent">LAB</span></span>
     </a>
     <div class="season-chip"><span class="live-dot"></span> NFL · TEMPORADA 2026</div>
-    <div class="top-actions"><span class="eyebrow">GRIDIRON LAB / NFL</span></div>
+    <div class="top-actions">
+      <span class="eyebrow">GRIDIRON LAB / NFL</span>
+      <button class="account-trigger" id="account-trigger" type="button" aria-haspopup="dialog" aria-controls="account-dialog">Cuenta</button>
+    </div>
   </header>
 
   <div class="shell">
@@ -98,6 +101,45 @@
       <footer><span>SPORTSLAB</span><span>Gridiron Lab · Análisis de NFL</span><span>Fuente de datos: nflverse</span></footer>
     </main>
   </div>
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+    <div class="account-dialog-head">
+      <div>
+        <p class="eyebrow">SPORTSLAB ACCOUNT</p>
+        <h2 id="account-title">Tu cuenta</h2>
+      </div>
+      <button class="account-close" type="button" data-close-account aria-label="Cerrar">×</button>
+    </div>
+
+    <p class="account-config-note" id="account-config-note" role="status" hidden>
+      El acceso con cuenta está preparado, pero falta conectar el proyecto Supabase. Las estadísticas públicas siguen disponibles.
+    </p>
+
+    <form class="account-form" id="auth-form" hidden>
+      <p class="account-form-intro" id="auth-intro">Entra para consultar tu cuenta SPORTSLAB.</p>
+      <label for="auth-email">Correo electrónico</label>
+      <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
+      <label for="auth-password">Contraseña</label>
+      <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
+      <button class="account-submit" id="auth-submit" type="submit">Iniciar sesión</button>
+      <button class="account-mode-toggle" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear cuenta</button>
+    </form>
+
+    <section class="account-panel" id="account-panel" hidden>
+      <p class="account-user-email" id="account-user-email"></p>
+      <div class="account-plan-row">
+        <span class="account-plan-label">PLAN</span>
+        <span class="account-plan-badge" id="account-plan-badge">FREE</span>
+      </div>
+      <p class="account-plan-description" id="account-plan-description">Consulta pública de estadísticas.</p>
+      <button class="account-signout" id="account-signout" type="button">Cerrar sesión</button>
+    </section>
+
+    <p class="account-feedback" id="account-feedback" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
   <script src="app.js?v=20261112-mobile-v3"></script>
 </body>
 </html>
