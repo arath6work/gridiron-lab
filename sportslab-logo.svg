@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 142" role="img" aria-labelledby="title desc">
+  <title id="title">SPORTSLAB</title>
+  <desc id="desc">SPORTSLAB — Sports Analytics Platform</desc>
+  <g transform="translate(0 9)">
+    <path d="M22 9H111.5Q117.2 9 116.4 14.9L104.6 112.8Q103.9 119 97.5 119H12.3Q6.5 119 7.3 113L19.2 15Q19.9 9 26 9Z" fill="#E20D20"/>
+    <text x="63.5" y="94" text-anchor="middle" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="900" font-style="italic" letter-spacing="-6" transform="skewX(-4)">S</text>
+  </g>
+  <text x="151" y="83" fill="#17191D" font-family="Inter, Arial, Helvetica, sans-serif" font-size="64" font-weight="800" letter-spacing="-2.4">SPORTS<tspan fill="#E20D20">LAB</tspan></text>
+  <text x="155" y="119" fill="#66707C" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4.4">SPORTS ANALYTICS PLATFORM</text>
+</svg>
