@@ -5,6 +5,9 @@
   const root = $("#view-administracion");
   if (!root) return;
 
+  let verifiedAdmin = false;
+  let visibilityCheck = null;
+
   const state = {
     page: 0,
     pageSize: 25,
@@ -35,7 +38,41 @@
   };
 
   const getClient = () => window.SPORTSLAB_AUTH?.client || null;
-  const isAdmin = () => window.SPORTSLAB_AUTH?.access?.isAdmin === true;
+  const isAdmin = () => verifiedAdmin || window.SPORTSLAB_AUTH?.access?.isAdmin === true;
+
+  async function verifyAdminDirectly() {
+    const authState = window.SPORTSLAB_AUTH;
+    const knownAccess = authState?.access;
+    if (knownAccess && typeof knownAccess.isAdmin === "boolean") {
+      verifiedAdmin = knownAccess.isAdmin;
+      return verifiedAdmin;
+    }
+
+    const client = getClient();
+    if (!client) {
+      verifiedAdmin = false;
+      return false;
+    }
+
+    try {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const session = sessionData?.session;
+      if (sessionError || !session?.user?.id) {
+        verifiedAdmin = false;
+        return false;
+      }
+
+      const { data, error } = await client.functions.invoke("account-status", { method: "GET" });
+      verifiedAdmin = !error &&
+        data?.user?.id === session.user.id &&
+        data?.access?.isAdmin === true;
+      return verifiedAdmin;
+    } catch (error) {
+      console.error("SPORTSLAB admin verification error:", error);
+      verifiedAdmin = false;
+      return false;
+    }
+  }
 
   function setNotice(message, kind = "info") {
     const notice = $("#admin-message");
@@ -358,10 +395,23 @@
     }
   }
 
-  function syncAdminVisibility() {
+  async function syncAdminVisibility() {
     const link = document.querySelector('.nav-item[data-view="administracion"]');
+    const access = window.SPORTSLAB_AUTH?.access;
+
+    if (access && typeof access.isAdmin === "boolean") {
+      verifiedAdmin = access.isAdmin;
+    } else if (visibilityCheck) {
+      await visibilityCheck;
+    } else {
+      visibilityCheck = verifyAdminDirectly();
+      await visibilityCheck;
+      visibilityCheck = null;
+    }
+
     const allowed = isAdmin();
     if (link) link.hidden = !allowed;
+
     if (!allowed && root.classList.contains("active")) {
       document.querySelector('.nav-item[data-view="overview"]')?.click();
     } else if (allowed && root.classList.contains("active")) {
