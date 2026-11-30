@@ -25,6 +25,13 @@
   let currentUser = null;
   let currentAccess = null;
 
+  const setAdminEntry = (allowed) => {
+    const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
+    const accountShortcut = $("#account-admin-open");
+    if (menuItem) menuItem.hidden = !allowed;
+    if (accountShortcut) accountShortcut.hidden = !allowed;
+  };
+
   const publishAuthState = () => {
     window.dispatchEvent(new CustomEvent("sportslab:account-change", {
       detail: { user: currentUser, access: currentAccess }
@@ -80,6 +87,7 @@
       configNote.textContent = "El acceso con cuenta está preparado, pero falta conectar Supabase. Las estadísticas públicas siguen disponibles.";
     }
     setMode("signin");
+    setAdminEntry(false);
     publishAuthState();
   };
 
@@ -112,6 +120,7 @@
     if (isAdmin) {
       description.textContent += " Perfil administrador.";
     }
+    setAdminEntry(isAdmin);
     publishAuthState();
   };
 
@@ -202,7 +211,20 @@
     }
   });
 
-  $("#account-signout").addEventListener("click", async () => {
+  $("#account-admin-open")?.addEventListener("click", () => {
+    if (currentAccess?.isAdmin !== true) {
+      setFeedback("Esta cuenta no tiene permisos de administración.", "error");
+      return;
+    }
+    closeDialog();
+    const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
+    if (menuItem) {
+      menuItem.hidden = false;
+      menuItem.click();
+    }
+  });
+
+    $("#account-signout").addEventListener("click", async () => {
     if (!client || busy) return;
     setBusy(true);
     try {
