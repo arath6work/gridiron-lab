@@ -166,8 +166,8 @@
           await refreshAccount(data.user);
           setFeedback("Cuenta creada correctamente.", "success");
         } else {
-          setFeedback("Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.", "success");
           setMode("signin");
+          setFeedback("Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.", "success");
         }
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
