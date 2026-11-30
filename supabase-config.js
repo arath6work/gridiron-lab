@@ -1,7 +1,5 @@
 // SPORTSLAB public Supabase configuration.
-// These two values are intended for browser use. Never place a service_role
-// or secret key in this file.
 window.SPORTSLAB_CONFIG = Object.freeze({
-  supabaseUrl: "",
-  supabasePublishableKey: ""
+  supabaseUrl: "https://gvtzdnvaoiwdqglschbf.supabase.co",
+  supabasePublishableKey: "sb_publishable_PH-abGmEnH-hQjlRY1aHqg_eUiZBHgi"
 });
