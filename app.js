@@ -73,7 +73,8 @@ const views = {
   estadisticas:["Estadísticas de equipo","Compara la producción ofensiva y defensiva de los 32 equipos."],
   tabla:["Posiciones","Clasificación general, por conferencia y por división."],
   playoffs:["Playoff Picture","Panorama de clasificación rumbo a la postemporada."],
-  comparador:["Comparador de equipos","Herramienta de análisis de enfrentamientos."]
+  comparador:["Comparador de equipos","Herramienta de análisis de enfrentamientos."],
+  administracion:["Administración","Gestiona cuentas y accesos de SPORTSLAB."]
 };
 // Nueva pestaña independiente; se crea desde app.js para no requerir cambios en index.html.
 (function setupComparatorView(){
@@ -103,7 +104,9 @@ const views = {
   estadisticas:'<path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12"/><path d="M3 20.5h18"/>',
   tabla:'<path d="M3 20h18M4 20v-5h5v5M9.5 20v-9h5v9M15 20V5h5v15"/><path d="M6.5 12.5v-1M12 8.5v-1M17.5 3.5v-1"/>',
   playoffs:'<rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-3h12v3M18 14v-2"/>',
-  comparador:'<path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6ZM17 6l-4 8h8l-4-8ZM8 21h8"/><path d="M3 14c.5 2 2 3 4 3s3.5-1 4-3M13 14c.5 2 2 3 4 3s3.5-1 4-3"/>'
+  comparador:'<path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6ZM17 6l-4 8h8l-4-8ZM8 21h8"/><path d="M3 14c.5 2 2 3 4 3s3.5-1 4-3M13 14c.5 2 2 3 4 3s3.5-1 4-3"/>,
+  administracion:'<path d="M12 3.5 14 5l2.5-.2.8 2.4 2.1 1.4-.8 2.4.8 2.4-2.1 1.4-.8 2.4-2.5-.2-2 1.5-2-1.5-2.5.2-.8-2.4-2.1-1.4.8-2.4-.8-2.4 2.1-1.4.8-2.4 2.5.2 2-1.5Z"/><circle cx="12" cy="11.8" r="3"/>'
+'
  };
  document.querySelectorAll('.nav-item[data-view]').forEach(button=>{
   const key=button.dataset.view,span=button.querySelector('span');
@@ -1338,6 +1341,7 @@ if(savedViewAtStartup){
  }
 }
 syncOverviewHeaderControls(document.querySelector('.nav-item.active')?.dataset.view||'overview');
+document.querySelector('.page-heading')?.classList.toggle('admin-no-filters', document.querySelector('.nav-item.active')?.dataset.view==='administracion');
 document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{
  sessionStorage.setItem(ACTIVE_VIEW_KEY, btn.dataset.view);
  const seasonSelect=$('#season'); const latest=newestSeason();
@@ -1350,6 +1354,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  if(btn.dataset.view==='partidos') populateWeekFilter(true);
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b===btn));
  syncOverviewHeaderControls(btn.dataset.view);
+ document.querySelector('.page-heading')?.classList.toggle('admin-no-filters', btn.dataset.view==='administracion');
  if(window.matchMedia('(max-width:700px)').matches){
   const nav=btn.closest('.sidebar');
   if(nav){
