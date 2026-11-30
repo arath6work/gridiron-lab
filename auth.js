@@ -101,7 +101,7 @@
   const refreshAccount = async (user) => {
     showSignedIn(user, null);
     try {
-      const { data, error } = await client.functions.invoke("account-status");
+      const { data, error } = await client.functions.invoke("account-status", { method: "GET" });
       if (error) throw error;
       if (!data || !data.user || data.user.id !== user.id || !data.access) {
         throw new Error("Respuesta de cuenta no válida.");
