@@ -106,7 +106,6 @@ const views = {
   playoffs:'<rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-3h12v3M18 14v-2"/>',
   comparador:'<path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6ZM17 6l-4 8h8l-4-8ZM8 21h8"/><path d="M3 14c.5 2 2 3 4 3s3.5-1 4-3M13 14c.5 2 2 3 4 3s3.5-1 4-3"/>',
   administracion:'<path d="M12 3.5 14 5l2.5-.2.8 2.4 2.1 1.4-.8 2.4.8 2.4-2.1 1.4-.8 2.4-2.5-.2-2 1.5-2-1.5-2.5.2-.8-2.4-2.1-1.4.8-2.4-.8-2.4 2.1-1.4.8-2.4 2.5.2 2-1.5Z"/><circle cx="12" cy="11.8" r="3"/>'
-'
  };
  document.querySelectorAll('.nav-item[data-view]').forEach(button=>{
   const key=button.dataset.view,span=button.querySelector('span');
