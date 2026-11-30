@@ -1,0 +1,239 @@
+(() => {
+  "use strict";
+
+  const $ = (selector) => document.querySelector(selector);
+  const dialog = $("#account-dialog");
+  const trigger = $("#account-trigger");
+  const form = $("#auth-form");
+  const configNote = $("#account-config-note");
+  const accountPanel = $("#account-panel");
+  const feedback = $("#account-feedback");
+
+  if (!dialog || !trigger || !form || !feedback) return;
+
+  const config = window.SPORTSLAB_CONFIG || {};
+  const configured = Boolean(
+    config.supabaseUrl &&
+    config.supabasePublishableKey &&
+    window.supabase &&
+    typeof window.supabase.createClient === "function"
+  );
+
+  let client = null;
+  let mode = "signin";
+  let busy = false;
+  let currentUser = null;
+
+  const setFeedback = (message, kind = "info") => {
+    feedback.textContent = message || "";
+    feedback.dataset.kind = kind;
+  };
+
+  const setBusy = (value) => {
+    busy = value;
+    const submit = $("#auth-submit");
+    const signout = $("#account-signout");
+    if (submit) submit.disabled = value;
+    if (signout) signout.disabled = value;
+    if (submit) submit.textContent = value
+      ? "Procesando…"
+      : (mode === "signup" ? "Crear cuenta" : "Iniciar sesión");
+  };
+
+  const setMode = (nextMode) => {
+    mode = nextMode === "signup" ? "signup" : "signin";
+    const intro = $("#auth-intro");
+    const password = $("#auth-password");
+    const toggle = $("#auth-mode-toggle");
+    intro.textContent = mode === "signup"
+      ? "Crea tu cuenta SPORTSLAB con correo y contraseña."
+      : "Entra para consultar tu cuenta SPORTSLAB.";
+    password.autocomplete = mode === "signup" ? "new-password" : "current-password";
+    $("#auth-submit").textContent = mode === "signup" ? "Crear cuenta" : "Iniciar sesión";
+    toggle.textContent = mode === "signup"
+      ? "¿Ya tienes cuenta? Iniciar sesión"
+      : "¿No tienes cuenta? Crear cuenta";
+    setFeedback("");
+  };
+
+  const showSignedOut = () => {
+    currentUser = null;
+    trigger.textContent = "Cuenta";
+    accountPanel.hidden = true;
+    form.hidden = !configured;
+    configNote.hidden = configured;
+    if (!configured) {
+      configNote.textContent = "El acceso con cuenta está preparado, pero falta conectar Supabase. Las estadísticas públicas siguen disponibles.";
+    }
+    setMode("signin");
+  };
+
+  const showSignedIn = (user, access = null) => {
+    currentUser = user;
+    trigger.textContent = "Mi cuenta";
+    form.hidden = true;
+    configNote.hidden = true;
+    accountPanel.hidden = false;
+
+    $("#account-user-email").textContent = user.email || "Cuenta SPORTSLAB";
+    const verified = access && typeof access.isPremium === "boolean";
+    const isPremium = verified && access.isPremium === true;
+    const isAdmin = verified && access.isAdmin === true;
+
+    const badge = $("#account-plan-badge");
+    badge.textContent = !verified ? "SIN VERIFICAR" : (isPremium ? "PREMIUM" : "FREE");
+    badge.dataset.tier = !verified ? "unknown" : (isPremium ? "premium" : "free");
+
+    const description = $("#account-plan-description");
+    if (!verified) {
+      description.textContent = "No pudimos comprobar tus permisos. El acceso Premium permanece desactivado hasta verificar la cuenta.";
+    } else if (isPremium) {
+      description.textContent = "Tu acceso Premium está activo.";
+    } else {
+      description.textContent = "Tu cuenta Free está activa. Las estadísticas públicas siguen disponibles.";
+    }
+
+    if (isAdmin) {
+      description.textContent += " Perfil administrador.";
+    }
+  };
+
+  const refreshAccount = async (user) => {
+    showSignedIn(user, null);
+    try {
+      const { data, error } = await client.functions.invoke("account-status");
+      if (error) throw error;
+      if (!data || !data.user || data.user.id !== user.id || !data.access) {
+        throw new Error("Respuesta de cuenta no válida.");
+      }
+      showSignedIn(user, data.access);
+    } catch (error) {
+      console.error("SPORTSLAB account status error:", error);
+      showSignedIn(user, null);
+      setFeedback("Sesión iniciada, pero no se pudo verificar el nivel de acceso. Premium queda bloqueado.", "error");
+    }
+  };
+
+  const openDialog = () => {
+    setFeedback("");
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  };
+
+  const closeDialog = () => {
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else dialog.removeAttribute("open");
+  };
+
+  trigger.addEventListener("click", openDialog);
+  dialog.querySelectorAll("[data-close-account]").forEach((button) => {
+    button.addEventListener("click", closeDialog);
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) closeDialog();
+  });
+  $("#auth-mode-toggle").addEventListener("click", () => {
+    setMode(mode === "signin" ? "signup" : "signin");
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!client || busy) return;
+
+    const email = $("#auth-email").value.trim().toLowerCase();
+    const password = $("#auth-password").value;
+
+    if (!email || !password) {
+      setFeedback("Escribe tu correo y contraseña.", "error");
+      return;
+    }
+    if (password.length < 8) {
+      setFeedback("La contraseña debe tener al menos 8 caracteres.", "error");
+      return;
+    }
+
+    setBusy(true);
+    setFeedback("");
+    try {
+      if (mode === "signup") {
+        const { data, error } = await client.auth.signUp({ email, password });
+        if (error) throw error;
+
+        if (data.session && data.user) {
+          await refreshAccount(data.user);
+          setFeedback("Cuenta creada correctamente.", "success");
+        } else {
+          setFeedback("Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.", "success");
+          setMode("signin");
+        }
+      } else {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data.user) {
+          await refreshAccount(data.user);
+          setFeedback("Sesión iniciada.", "success");
+        }
+      }
+    } catch (error) {
+      const message = error && error.message ? error.message : "No se pudo completar la operación.";
+      setFeedback(message, "error");
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  $("#account-signout").addEventListener("click", async () => {
+    if (!client || busy) return;
+    setBusy(true);
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      showSignedOut();
+      setFeedback("Sesión cerrada.", "success");
+    } catch (error) {
+      setFeedback(error.message || "No se pudo cerrar la sesión.", "error");
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  if (!configured) {
+    showSignedOut();
+    return;
+  }
+
+  try {
+    client = window.supabase.createClient(config.supabaseUrl, config.supabasePublishableKey, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    });
+
+    client.auth.onAuthStateChange((_event, session) => {
+      // Avoid awaiting other Supabase calls inside the auth-state callback.
+      window.setTimeout(() => {
+        if (session && session.user) refreshAccount(session.user);
+        else showSignedOut();
+      }, 0);
+    });
+
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      if (data.session && data.session.user) refreshAccount(data.session.user);
+      else showSignedOut();
+    }).catch((error) => {
+      console.error("SPORTSLAB session restore error:", error);
+      showSignedOut();
+      setFeedback("No se pudo recuperar la sesión. Inicia sesión otra vez.", "error");
+    });
+  } catch (error) {
+    console.error("SPORTSLAB auth initialization error:", error);
+    showSignedOut();
+    setFeedback("No se pudo inicializar el acceso a cuentas.", "error");
+  }
+})();
