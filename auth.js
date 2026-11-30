@@ -23,6 +23,19 @@
   let mode = "signin";
   let busy = false;
   let currentUser = null;
+  let currentAccess = null;
+
+  const publishAuthState = () => {
+    window.dispatchEvent(new CustomEvent("sportslab:account-change", {
+      detail: { user: currentUser, access: currentAccess }
+    }));
+  };
+
+  window.SPORTSLAB_AUTH = Object.freeze({
+    get client() { return client; },
+    get user() { return currentUser; },
+    get access() { return currentAccess; }
+  });
 
   const setFeedback = (message, kind = "info") => {
     feedback.textContent = message || "";
@@ -58,6 +71,7 @@
 
   const showSignedOut = () => {
     currentUser = null;
+    currentAccess = null;
     trigger.textContent = "Cuenta";
     accountPanel.hidden = true;
     form.hidden = !configured;
@@ -66,10 +80,12 @@
       configNote.textContent = "El acceso con cuenta está preparado, pero falta conectar Supabase. Las estadísticas públicas siguen disponibles.";
     }
     setMode("signin");
+    publishAuthState();
   };
 
   const showSignedIn = (user, access = null) => {
     currentUser = user;
+    currentAccess = access;
     trigger.textContent = "Mi cuenta";
     form.hidden = true;
     configNote.hidden = true;
@@ -96,6 +112,7 @@
     if (isAdmin) {
       description.textContent += " Perfil administrador.";
     }
+    publishAuthState();
   };
 
   const refreshAccount = async (user) => {
