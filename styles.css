@@ -493,3 +493,18 @@ td.sorted-column {
  .admin-table{min-width:650px}
  .admin-table th,.admin-table td{padding:10px 9px}
 }
+
+/* Acceso de administración desde el panel de cuenta */
+.account-admin-open{
+  width:100%;
+  margin:0 0 9px;
+  border:1px solid #d7e2f5;
+  border-radius:8px;
+  background:#f4f7fd;
+  color:#214fae;
+  padding:10px 12px;
+  font-size:11px;
+  font-weight:800;
+  text-align:center;
+}
+.account-admin-open:hover{border-color:#9bb4e4;background:#edf3ff}
