@@ -410,7 +410,8 @@
     }
 
     const allowed = isAdmin();
-    if (link) link.hidden = !allowed;
+    // El panel no aparece en la navegación principal; el acceso es desde Mi cuenta.
+    if (link) link.hidden = true;
 
     if (!allowed && root.classList.contains("active")) {
       document.querySelector('.nav-item[data-view="overview"]')?.click();
