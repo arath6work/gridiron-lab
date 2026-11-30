@@ -1327,7 +1327,11 @@ if(!document.getElementById('gridiron-overview-filter-visibility')){
 // Conserva y restaura la pestaña activa inmediatamente, antes de cargar los datos.
 const ACTIVE_VIEW_KEY = 'gridiron-lab-active-view';
 const savedViewAtStartup = sessionStorage.getItem(ACTIVE_VIEW_KEY);
-if(savedViewAtStartup){
+// Administración es privada y no se restaura automáticamente al recargar.
+if (savedViewAtStartup === 'administracion') {
+ sessionStorage.removeItem(ACTIVE_VIEW_KEY);
+}
+if(savedViewAtStartup && savedViewAtStartup !== 'administracion'){
  const savedButtonAtStartup = document.querySelector(`.nav-item[data-view="${savedViewAtStartup}"]`);
  if(savedButtonAtStartup){
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b===savedButtonAtStartup));
