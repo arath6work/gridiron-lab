@@ -28,7 +28,8 @@
   const setAdminEntry = (allowed) => {
     const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
     const accountShortcut = $("#account-admin-open");
-    if (menuItem) menuItem.hidden = !allowed;
+    // Administración se abre únicamente desde Mi cuenta.
+    if (menuItem) menuItem.hidden = true;
     if (accountShortcut) accountShortcut.hidden = !allowed;
   };
 
@@ -218,10 +219,7 @@
     }
     closeDialog();
     const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
-    if (menuItem) {
-      menuItem.hidden = false;
-      menuItem.click();
-    }
+    if (menuItem) menuItem.click();
   });
 
     $("#account-signout").addEventListener("click", async () => {
