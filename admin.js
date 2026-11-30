@@ -399,6 +399,7 @@
   });
   $("#admin-grant-form")?.addEventListener("submit", grantPremium);
   $("#admin-grant-cancel")?.addEventListener("click", closeGrantDialog);
+  $("#admin-grant-cancel-bottom")?.addEventListener("click", closeGrantDialog);
   $("#admin-gift-form")?.addEventListener("submit", createGift);
   $("#admin-gifts-body")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-deactivate-gift]");
