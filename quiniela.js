@@ -24,8 +24,10 @@
     root.innerHTML=state.games.map((g,i)=>{
       const key=gameKey(g), pick=state.picks[key]||"";
       const away=escapeHtml(g.awayName||g.away), home=escapeHtml(g.homeName||g.home);
+      const awayCode=escapeHtml(g.away), homeCode=escapeHtml(g.home);
       const date=g.gameday?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short"}).format(new Date(g.gameday+"T12:00:00")):"";
-      return '<article class="q-game-card"><div class="q-game-top"><span>PARTIDO '+String(i+1).padStart(2,"0")+'</span><span>'+escapeHtml(date)+'</span></div><div class="q-matchup"><div class="q-team">'+logo(g.away)+'<span>'+away+'</span></div><span class="q-at">@</span><div class="q-team q-home">'+logo(g.home)+'<span>'+home+'</span></div></div><div class="q-choices" role="group" aria-label="Pronóstico '+away+' contra '+home+'"><label class="'+(pick==="away"?"selected":"")+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="away" data-key="'+escapeHtml(key)+'" '+(pick==="away"?"checked":"")+'><span>Gana '+escapeHtml(g.away)+'</span></label><label class="'+(pick==="tie"?"selected":"")+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="tie" data-key="'+escapeHtml(key)+'" '+(pick==="tie"?"checked":"")+'><span>Empate</span></label><label class="'+(pick==="home"?"selected":"")+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="home" data-key="'+escapeHtml(key)+'" '+(pick==="home"?"checked":"")+'><span>Gana '+escapeHtml(g.home)+'</span></label></div></article>';
+      const option=(side,code,name,abbr)=>'<label class="q-pick '+(pick===side?"selected":"")+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="'+side+'" data-key="'+escapeHtml(key)+'" '+(pick===side?"checked":"")+'><span class="q-check" aria-hidden="true">✓</span>'+logo(abbr)+'<span class="q-pick-name">'+name+'</span></label>';
+      return '<article class="q-game-card"><div class="q-game-top"><span>W'+escapeHtml(g.week)+' · '+String(i+1).padStart(2,"0")+'</span><span>'+escapeHtml(date)+'</span></div><div class="q-matchup">'+option("away",awayCode,away,g.away)+'<span class="q-at">VS</span>'+option("home",homeCode,home,g.home)+'</div></article>';
     }).join("");
     updateProgress();
   };
@@ -47,13 +49,16 @@
     if(!state.user||!state.client)return;
     const {data,error}=await state.client.from("quinielas").select("picks").eq("user_id",state.user.id).eq("season",Number(season)).eq("game_type",type).eq("week",week).maybeSingle();
     if(error){setStatus("No se pudo consultar la quiniela guardada. Ejecuta la migración SQL de SPORTSLAB si aún no está instalada.","error");return;}
-    if(data?.picks&&typeof data.picks==="object"){state.picks=data.picks;render();setStatus("Quiniela recuperada de tu cuenta.","success");}
+    if(data?.picks&&typeof data.picks==="object"){
+      state.picks=Object.fromEntries(Object.entries(data.picks).filter(([,value])=>value==="away"||value==="home"));
+      render();setStatus("Quiniela recuperada de tu cuenta.","success");
+    }
   };
   const save=async()=>{
     if(!state.user||!state.client)return;
     state.busy=true;updateProgress();setStatus("Guardando quiniela…");
     const {error}=await state.client.from("quinielas").upsert({
-      user_id:state.user.id,season:Number(season),game_type:type,week,picks:state.picks,updated_at:new Date().toISOString()
+      user_id:state.user.id,season:Number(season),game_type:type,week,picks:Object.fromEntries(Object.entries(state.picks).filter(([,value])=>value==="away"||value==="home")),updated_at:new Date().toISOString()
     },{onConflict:"user_id,season,game_type,week"});
     state.busy=false;updateProgress();
     if(error){setStatus("No se pudo guardar. Comprueba que la tabla quinielas esté creada en Supabase.","error");return;}
@@ -86,6 +91,7 @@
       render();
     }catch(error){$("#q-games").innerHTML='<div class="q-empty">No pudimos cargar los partidos. Intenta recargar la página.</div>';}
   };
+  $("#q-account-actions").addEventListener("click",event=>{if(event.target.closest("#q-login-toggle")){$("#q-login-form").hidden=false;event.target.closest("#q-login-toggle").hidden=true;}});
   $("#q-games").addEventListener("change",event=>{
     const input=event.target.closest('input[type="radio"][data-key]');
     if(!input)return;
@@ -96,7 +102,6 @@
   $("#q-clear").addEventListener("click",()=>{state.picks={};render();setStatus("Pronósticos limpiados.");});
   $("#q-save").addEventListener("click",save);
   $("#q-capture").addEventListener("click",()=>{const active=document.body.classList.toggle("q-capture-mode");$("#q-capture").textContent=active?"Salir de vista":"Vista para captura";window.scrollTo({top:0,behavior:"smooth"});});
-  $("#q-login-toggle").addEventListener("click",()=>{$("#q-login-form").hidden=false;$("#q-login-toggle").hidden=true;});
   $("#q-login-cancel").addEventListener("click",()=>{$("#q-login-form").hidden=true;$("#q-login-toggle").hidden=false;});
   $("#q-login-form").addEventListener("submit",async event=>{
     event.preventDefault();const feedback=$("#q-login-feedback");feedback.textContent="Verificando cuenta…";
