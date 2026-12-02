@@ -312,3 +312,63 @@
   .cmp-kpis b{font-size:11px}
   .cmp-val b{font-size:13px}
 }
+
+/* MOBILE LAYOUT FIX — prevent intrinsic-width overflow in Matchup Lab */
+.main.comparator-active>.page-heading{display:none!important}
+@media(max-width:700px){
+  #view-comparador,.cmp-shell,.cmp-pickers,.cmp-panel,.cmp-scoreboard,
+  .cmp-team-card,.cmp-lower-grid,.cmp-week-card,.cmp-heading{min-width:0;max-width:100%}
+  #view-comparador{width:100%;overflow-x:clip}
+  .cmp-shell{width:100%;gap:12px}
+  .cmp-hero,.cmp-hero>div{min-width:0;max-width:100%}
+  .cmp-hero h2{font-size:clamp(25px,7vw,31px);overflow-wrap:normal}
+  .cmp-hero-copy{max-width:100%;overflow-wrap:anywhere}
+  .cmp-pickers{width:100%;grid-template-columns:minmax(0,1fr);padding:12px}
+  .cmp-picker,.cmp-picker-input{width:100%;min-width:0}
+  .cmp-picker-input>span{flex:0 0 26px}
+  .cmp-picker select{display:block;flex:1 1 0;width:1%;min-width:0;max-width:100%;font-size:12px}
+  .cmp-picker-preview{min-width:0;max-width:100%}
+  .cmp-picker-preview>div{min-width:0}
+  .cmp-picker-preview strong{overflow-wrap:anywhere}
+
+  /* Scoreboard: stack record and KPIs instead of forcing a wide two-column card. */
+  .cmp-scoreboard{grid-template-columns:minmax(0,1fr);width:100%}
+  .cmp-team-card{display:block;width:100%;padding:12px}
+  .cmp-card-team{width:100%;min-width:0;align-items:center}
+  .cmp-card-team>div{min-width:0}
+  .cmp-card-team h3{overflow-wrap:anywhere}
+  .cmp-record{display:flex;flex-wrap:wrap;align-items:baseline;margin-top:10px}
+  .cmp-kpis{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    width:100%;
+    gap:6px;
+    margin-top:10px;
+    padding:10px 0 0;
+    border-top:1px solid #e9edf2;
+    border-left:0;
+  }
+  .cmp-kpis>div{min-width:0}
+  .cmp-kpis small{font-size:8px;white-space:normal}
+  .cmp-kpis b{font-size:12px;overflow-wrap:anywhere}
+
+  .cmp-panel{width:100%;padding:12px 10px}
+  .cmp-heading{display:flex;flex-wrap:wrap;align-items:flex-start}
+  .cmp-heading>div{min-width:0;max-width:100%}
+  .cmp-heading>span{max-width:100%;white-space:normal;text-align:left}
+  .cmp-lower-grid{grid-template-columns:minmax(0,1fr);width:100%}
+  .cmp-week-label{width:100%;flex:1 1 100%;min-width:0}
+  .cmp-week-label select{width:100%;min-width:0}
+  .cmp-week-card{width:100%;min-width:0}
+  .cmp-week-card-head{min-width:0;flex-wrap:wrap}
+  .cmp-week-card-head>div{flex:1 1 0;min-width:0}
+  .cmp-week-card-head em{margin-left:0}
+  .cmp-week-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp-table-wrap{width:100%;max-width:100%}
+}
+@media(max-width:390px){
+  .cmp-kpis{gap:4px}
+  .cmp-kpis small{font-size:7px}
+  .cmp-kpis b{font-size:11px}
+  .cmp-week-card-head strong{overflow-wrap:anywhere}
+}
