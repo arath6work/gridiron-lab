@@ -159,3 +159,6 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
  .q-capture-mode .q-game-card{padding:4px}
  .q-capture-mode .q-pick{min-height:25px}
 }
+
+/* Keep a small exit control available after entering capture mode. */
+.q-capture-mode .q-capture{display:inline-flex!important;opacity:.55;min-height:24px;padding:0 8px;font-size:9px}
