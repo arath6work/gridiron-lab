@@ -1,0 +1,73 @@
+:root{color-scheme:light;--q-ink:#17243a;--q-muted:#718096;--q-line:#dfe5ed;--q-red:#d7192d;--q-bg:#f3f5f8}
+*{box-sizing:border-box}
+body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.q-topbar{height:62px;padding:0 max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e3e8ef}
+.q-brand{color:var(--q-ink);font-weight:950;letter-spacing:1.3px;text-decoration:none}.q-brand b{color:var(--q-red)}
+.q-back{color:#59677b;text-decoration:none;font-size:13px;font-weight:750}
+.q-main{width:min(1120px,calc(100% - 36px));margin:30px auto 48px}
+.q-hero{margin-bottom:20px}.q-eyebrow{margin:0 0 8px;color:var(--q-red);font-size:10px;font-weight:950;letter-spacing:2px}
+.q-hero h1{margin:0;font-size:clamp(32px,5vw,48px);letter-spacing:-1.5px}.q-subtitle{max-width:650px;margin:8px 0 15px;color:var(--q-muted);font-size:14px;line-height:1.55}
+.q-meta{display:flex;gap:8px;flex-wrap:wrap}.q-meta span{padding:7px 10px;border:1px solid var(--q-line);border-radius:7px;background:#fff;color:#536176;font-size:9px;font-weight:900;letter-spacing:.8px}
+.q-account{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;padding:14px 16px;border:1px solid var(--q-line);border-radius:11px;background:#fff}
+.q-account-copy{display:grid;gap:4px}.q-account-copy strong{font-size:13px}.q-account-copy span{color:var(--q-muted);font-size:11px;line-height:1.45}
+.q-account-actions,.q-toolbar-actions,.q-login-actions{display:flex;align-items:center;gap:8px}
+.q-button{min-height:36px;padding:0 13px;border:1px solid transparent;border-radius:7px;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.q-button:disabled{opacity:.45;cursor:not-allowed}.q-button-primary{background:var(--q-ink);color:#fff}.q-button-secondary{border-color:#d6deea;background:#fff;color:#34445d}
+.q-user-email{color:#59677b;font-size:11px;font-weight:700}
+.q-login-form{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}.q-login-form[hidden]{display:none}
+.q-login-form label{display:grid;gap:5px;color:#66748a;font-size:10px;font-weight:800}
+.q-login-form input{width:100%;min-height:38px;padding:8px 10px;border:1px solid #d5dce6;border-radius:7px;font:inherit;font-size:13px}
+.q-login-actions,#q-login-feedback{grid-column:1/-1;margin:0}
+.q-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:18px 0 12px}
+.q-toolbar>div:first-child{display:grid;gap:4px}.q-toolbar strong{font-size:13px}.q-toolbar span{color:var(--q-muted);font-size:10px}
+.q-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.q-game-card{min-width:0;padding:13px;border:1px solid var(--q-line);border-radius:10px;background:#fff;box-shadow:0 2px 8px #17243a08}
+.q-game-top{display:flex;justify-content:space-between;gap:8px;color:#8b96a6;font-size:8px;font-weight:900;letter-spacing:.8px}
+.q-matchup{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:7px;margin:13px 0}
+.q-team{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;font-weight:850;line-height:1.25}
+.q-team span{min-width:0}.q-team-logo{width:31px;height:31px;flex:0 0 31px;object-fit:contain}
+.q-home{justify-content:flex-end;text-align:right}.q-home .q-team-logo{order:2}
+.q-at{color:#a0a9b6;font-size:10px;font-weight:900;text-align:center}
+.q-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.q-choices label{display:flex;justify-content:center;align-items:center;min-height:35px;padding:5px;border:1px solid #e1e6ed;border-radius:7px;background:#fafbfd;color:#647187;text-align:center;font-size:9px;font-weight:800;line-height:1.25;cursor:pointer}
+.q-choices input{position:absolute;opacity:0;pointer-events:none}
+.q-choices label.selected{border-color:#aebdd3;background:#edf2fa;color:#243c63;box-shadow:inset 0 0 0 1px #aebdd3}
+.q-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:13px 0;border-top:1px solid var(--q-line)}
+#q-save-status{color:var(--q-muted);font-size:10px}#q-save-status[data-kind="success"]{color:#28734b}#q-save-status[data-kind="error"]{color:#b4232d}
+.q-disclaimer{margin:8px 0;color:#9aa3af;font-size:9px;line-height:1.5}
+.q-loading,.q-empty{grid-column:1/-1;padding:28px;border:1px dashed #d6deea;border-radius:10px;color:var(--q-muted);text-align:center;font-size:12px}
+@media(max-width:700px){
+ .q-topbar{height:54px;padding:0 16px}.q-back{font-size:11px}
+ .q-main{width:calc(100% - 24px);margin:22px auto 30px}
+ .q-hero h1{font-size:35px}.q-subtitle{font-size:12px}
+ .q-account{align-items:flex-start;flex-direction:column;padding:12px}
+ .q-account-actions{width:100%}.q-account-actions .q-button{width:100%}
+ .q-login-form{grid-template-columns:1fr}
+ .q-login-actions,#q-login-feedback{grid-column:auto}
+ .q-toolbar{align-items:flex-start;flex-direction:column}
+ .q-toolbar-actions{width:100%}.q-toolbar-actions .q-button{flex:1}
+ .q-games{grid-template-columns:minmax(0,1fr);gap:9px}
+ .q-game-card{padding:12px}
+ .q-team{font-size:11px;gap:6px}.q-team-logo{width:29px;height:29px;flex-basis:29px}
+ .q-choices label{min-height:38px;font-size:9px}
+ .q-footer{align-items:stretch;flex-direction:column}
+ .q-capture{width:100%}
+}
+@media print{
+ @page{size:auto;margin:10mm}
+ body.quiniela-page{background:#fff!important}
+ .q-topbar,.q-account,.q-toolbar-actions,.q-footer .q-capture,.q-disclaimer{display:none!important}
+ .q-main{width:100%;margin:0}
+ .q-hero{margin:0 0 10px}
+ .q-hero h1{font-size:25px}
+ .q-subtitle{margin:4px 0 8px;font-size:10px}
+ .q-meta span{padding:4px 7px}
+ .q-toolbar{margin:8px 0}
+ .q-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .q-game-card{padding:8px;box-shadow:none;break-inside:avoid}
+ .q-matchup{margin:7px 0}
+ .q-team{font-size:9px}.q-team-logo{width:23px;height:23px;flex-basis:23px}
+ .q-choices label{min-height:25px;font-size:8px}
+ .q-footer{margin-top:6px;padding:6px 0}
+ #q-save-status{font-size:8px}
+}
