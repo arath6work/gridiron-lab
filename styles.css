@@ -538,3 +538,28 @@ td.sorted-column {
     max-width:220px;
   }
 }
+
+/* Administración: encabezado Acción y botones centrados en la misma columna. */
+.admin-table th:last-child,
+.admin-table td.admin-actions-cell{
+  text-align:center!important;
+}
+.admin-entitlement-actions{
+  justify-content:center!important;
+  margin:0 auto!important;
+}
+@media(max-width:700px){
+  .admin-entitlement-actions{
+    justify-content:center!important;
+    margin:0 auto!important;
+  }
+}
+/* El segundo span del botón Resumen/Inicio es solo texto, no un icono. */
+.nav-item .nav-label-text{
+  width:auto!important;
+  min-width:0!important;
+  height:auto!important;
+  flex:0 1 auto!important;
+  font-size:inherit!important;
+  text-align:inherit!important;
+}
