@@ -1310,6 +1310,8 @@ function loadSeason(){
  if(!data){ teams=[]; games=[]; } else { teams=data.teams||[]; games=data.games||[]; }
  populateWeekFilter();
 renderGames();renderOffense();renderDefense();renderStandings();renderSortable('standings');renderSortable('offense');renderSortable('defense');renderPower();renderPlayoffs();renderMetrics();renderChart();renderOverviewDashboard();
+ // Notifica a módulos externos (Matchup Lab) cuando los equipos y partidos ya están listos.
+ window.dispatchEvent(new CustomEvent('sportslab:data-ready',{detail:{season:key,type,teamCount:teams.length,gameCount:games.length}}));
 }
 // En Resumen no se muestran selectores globales: esa vista siempre usa la
 // temporada más reciente y el tipo regular. Los filtros siguen visibles en el resto.
