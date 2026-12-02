@@ -31,15 +31,16 @@
   };
   const setStatus=(message,kind="")=>{const el=$("#q-save-status");el.textContent=message;el.dataset.kind=kind;};
   const updateAccount=()=>{
-    const logged=Boolean(state.user);
+    const logged=Boolean(state.user), actions=$("#q-account-actions");
     $("#q-account-title").textContent=logged?"Sesión iniciada":"Quiniela sin guardar";
     $("#q-account-note").textContent=logged?"Tu quiniela se puede guardar en tu cuenta y recuperar cuando vuelvas.":"Puedes jugar sin iniciar sesión. Para guardar tus selecciones, inicia sesión con tu cuenta SPORTSLAB.";
-    $("#q-login-toggle").hidden=logged;
-    $("#q-account-actions").querySelector("#q-login-toggle").textContent="Iniciar sesión";
+    $("#q-login-form").hidden=logged;
     if(logged){
-      $("#q-account-actions").innerHTML='<span class="q-user-email">'+escapeHtml(state.user.email||"Cuenta SPORTSLAB")+'</span><button class="q-button q-button-secondary" id="q-logout" type="button">Cerrar sesión</button>';
+      actions.innerHTML='<span class="q-user-email">'+escapeHtml(state.user.email||"Cuenta SPORTSLAB")+'</span><button class="q-button q-button-secondary" id="q-logout" type="button">Cerrar sesión</button>';
       $("#q-logout").addEventListener("click",async()=>{await state.client.auth.signOut();});
-    }
+    }else{
+      actions.innerHTML='<button class="q-button q-button-secondary" id="q-login-toggle" type="button">Iniciar sesión</button>';
+        }
     updateProgress();
   };
   const loadSaved=async()=>{
