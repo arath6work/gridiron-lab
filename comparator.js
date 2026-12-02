@@ -323,6 +323,8 @@
   window.addEventListener("sportslab:account-change",event=>syncAccountAccess(event.detail||currentAccount()));
   syncAccountAccess(currentAccount());
 
+  // La carga de datos NFL es asíncrona; renderiza selectores al recibir los 32 equipos.
+  window.addEventListener("sportslab:data-ready",()=>window.setTimeout(render,0));
   document.querySelector('.nav-item[data-view="comparador"]')?.addEventListener("click",()=>window.setTimeout(render,0));
   document.querySelector("#season")?.addEventListener("change",()=>window.setTimeout(render,0));
   document.querySelector("#game-type")?.addEventListener("change",()=>window.setTimeout(render,0));
