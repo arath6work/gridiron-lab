@@ -95,8 +95,7 @@
   });
   $("#q-clear").addEventListener("click",()=>{state.picks={};render();setStatus("Pronósticos limpiados.");});
   $("#q-save").addEventListener("click",save);
-  $("#q-capture").addEventListener("click",()=>{document.body.classList.add("q-capture-mode");window.setTimeout(()=>window.print(),100);});
-  window.addEventListener("afterprint",()=>document.body.classList.remove("q-capture-mode"));
+  $("#q-capture").addEventListener("click",()=>{const active=document.body.classList.toggle("q-capture-mode");$("#q-capture").textContent=active?"Salir de vista":"Vista para captura";window.scrollTo({top:0,behavior:"smooth"});});
   $("#q-login-toggle").addEventListener("click",()=>{$("#q-login-form").hidden=false;$("#q-login-toggle").hidden=true;});
   $("#q-login-cancel").addEventListener("click",()=>{$("#q-login-form").hidden=true;$("#q-login-toggle").hidden=false;});
   $("#q-login-form").addEventListener("submit",async event=>{
