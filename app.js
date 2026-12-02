@@ -1332,7 +1332,13 @@ function syncAdminNavigation(view){
  });
  const home=sidebar.querySelector('.nav-item[data-view="overview"]');
  const label=home?.querySelector('.nav-label-text');
+ const icon=home?.querySelector('span:first-child');
  if(label)label.textContent=inAdmin?'Inicio':'Resumen';
+ if(icon){
+  const house='<path d="m3 10.5 9-7.5 9 7.5M5 9.5V21h14V9.5M9.5 21v-7h5v7"/>';
+  const checklist='<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m7.5 8.5 1.5 1.5 2.5-3M13.5 9h3M7.5 14l1.5 1.5 2.5-3M13.5 14.5h3"/>';
+  icon.innerHTML='<svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(inAdmin?house:checklist)+'</svg>';
+ }
 }
 if(!document.getElementById('gridiron-overview-filter-visibility')){
  const style=document.createElement('style');
