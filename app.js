@@ -1317,6 +1317,23 @@ function syncOverviewHeaderControls(view){
  const heading=document.querySelector('.page-heading');
  if(heading) heading.classList.toggle('overview-no-filters',view==='overview');
 }
+
+// En Administración se simplifica la navegación: solo queda el acceso Inicio.
+function syncAdminNavigation(view){
+ const sidebar=document.querySelector('.shell>.sidebar');
+ if(!sidebar)return;
+ const inAdmin=view==='administracion';
+ sidebar.querySelectorAll('.nav-item[data-view]').forEach(button=>{
+  if(button.dataset.view==='administracion'){
+   button.hidden=true;
+   return;
+  }
+  button.hidden=inAdmin && button.dataset.view!=='overview';
+ });
+ const home=sidebar.querySelector('.nav-item[data-view="overview"]');
+ const label=home?.querySelector('.nav-label-text');
+ if(label)label.textContent=inAdmin?'Inicio':'Resumen';
+}
 if(!document.getElementById('gridiron-overview-filter-visibility')){
  const style=document.createElement('style');
  style.id='gridiron-overview-filter-visibility';
@@ -1343,8 +1360,10 @@ if(savedViewAtStartup && savedViewAtStartup !== 'administracion'){
   }
  }
 }
-syncOverviewHeaderControls(document.querySelector('.nav-item.active')?.dataset.view||'overview');
-document.querySelector('.page-heading')?.classList.toggle('admin-no-filters', document.querySelector('.nav-item.active')?.dataset.view==='administracion');
+const initialView=document.querySelector('.nav-item.active')?.dataset.view||'overview';
+syncOverviewHeaderControls(initialView);
+syncAdminNavigation(initialView);
+document.querySelector('.page-heading')?.classList.toggle('admin-no-filters', initialView==='administracion');
 document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{
  sessionStorage.setItem(ACTIVE_VIEW_KEY, btn.dataset.view);
  const seasonSelect=$('#season'); const latest=newestSeason();
@@ -1357,6 +1376,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  if(btn.dataset.view==='partidos') populateWeekFilter(true);
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b===btn));
  syncOverviewHeaderControls(btn.dataset.view);
+ syncAdminNavigation(btn.dataset.view);
  document.querySelector('.page-heading')?.classList.toggle('admin-no-filters', btn.dataset.view==='administracion');
  if(window.matchMedia('(max-width:700px)').matches){
   const nav=btn.closest('.sidebar');
