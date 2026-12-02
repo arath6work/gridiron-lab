@@ -189,7 +189,6 @@
       if (revocableEntitlements.length) {
         const buttons = revocableEntitlements.map((entitlement) => {
           const isGift = entitlement.source === "gift";
-          const label = isGift ? "regalo" : "cortesía";
           const buttonLabel = isGift ? "Retirar regalo" : "Retirar cortesía";
           return '<button class="admin-row-button admin-row-button-muted" type="button" data-revoke-id="' +
             escapeHtml(entitlement.id) + '" data-revoke-source="' + escapeHtml(entitlement.source) +
