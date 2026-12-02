@@ -90,7 +90,7 @@
 
   function showMigrationNotice() {
     setNotice(
-      "La sección ya está instalada. Falta ejecutar en Supabase el archivo 003_admin_dashboard.sql para activar la lista de usuarios y los controles.",
+      "Falta ejecutar en Supabase el archivo 004_admin_entitlement_controls.sql para activar el control de cortesías y regalos.",
       "warning"
     );
     const usersBody = $("#admin-users-body");
@@ -155,18 +155,54 @@
         ? '<span class="admin-pill admin-pill-premium">Premium</span>'
         : '<span class="admin-pill">Free</span>';
       const admin = user.is_admin ? '<span class="admin-subtle-badge">Administrador</span>' : "";
+      const activeEntitlements = Array.isArray(user.active_entitlements)
+        ? user.active_entitlements
+        : [];
+      const revocableEntitlements = activeEntitlements.filter((entitlement) =>
+        entitlement && (entitlement.source === "gift" || entitlement.source === "admin_comp")
+      );
+
+      let premiumDetail = "Acceso gratuito";
+      if (user.is_premium && activeEntitlements.length) {
+        premiumDetail = activeEntitlements.map((entitlement) => {
+          const sourceLabel = entitlement.source === "gift"
+            ? "Regalo"
+            : entitlement.source === "admin_comp"
+              ? "Cortesía"
+              : entitlement.source === "subscription"
+                ? "Suscripción"
+                : "Premium";
+          const periodLabel = entitlement.ends_at
+            ? "hasta " + formatDate(entitlement.ends_at)
+            : "permanente";
+          return sourceLabel + " · " + periodLabel;
+        }).join(" / ");
+      } else if (user.is_premium && user.premium_is_permanent) {
+        premiumDetail = "Acceso permanente";
+      } else if (user.is_premium && user.premium_ends_at) {
+        premiumDetail = "Hasta " + formatDate(user.premium_ends_at);
+      } else if (user.is_premium) {
+        premiumDetail = "Acceso activo";
+      }
+
       let action = '<span class="admin-muted-action">Sin cambios</span>';
-      if (user.admin_comp_entitlement_id) {
-        action = '<button class="admin-row-button admin-row-button-muted" type="button" data-revoke-id="' +
-          escapeHtml(user.admin_comp_entitlement_id) + '">Quitar cortesía</button>';
+      if (revocableEntitlements.length) {
+        const buttons = revocableEntitlements.map((entitlement) => {
+          const isGift = entitlement.source === "gift";
+          const label = isGift ? "regalo" : "cortesía";
+          const buttonLabel = isGift ? "Retirar regalo" : "Retirar cortesía";
+          return '<button class="admin-row-button admin-row-button-muted" type="button" data-revoke-id="' +
+            escapeHtml(entitlement.id) + '" data-revoke-source="' + escapeHtml(entitlement.source) +
+            '"> ' + buttonLabel + '</button>';
+        }).join("");
+        action = '<div class="admin-entitlement-actions">' + buttons + '</div>';
       } else if (!user.is_premium) {
         action = '<button class="admin-row-button" type="button" data-grant-id="' +
           escapeHtml(user.user_id) + '" data-grant-email="' + escapeHtml(user.email) + '">Dar Premium</button>';
+      } else if (activeEntitlements.some((entitlement) => entitlement?.source === "subscription")) {
+        action = '<span class="admin-muted-action">Suscripción activa</span>';
       }
-      let premiumDetail = "Acceso gratuito";
-      if (user.is_premium && user.premium_is_permanent) premiumDetail = "Acceso permanente";
-      else if (user.is_premium && user.premium_ends_at) premiumDetail = "Hasta " + formatDate(user.premium_ends_at);
-      else if (user.is_premium) premiumDetail = "Acceso activo";
+
       return '<tr>' +
         '<td><div class="admin-user-email">' + escapeHtml(user.email) + '</div>' +
           (user.display_name ? '<div class="admin-user-name">' + escapeHtml(user.display_name) + '</div>' : '') + admin + '</td>' +
@@ -182,7 +218,7 @@
     const body = $("#admin-users-body");
     if (body) body.innerHTML = '<tr><td colspan="4" class="admin-empty">Cargando usuarios…</td></tr>';
     try {
-      const data = await rpc("admin_list_users", {
+      const data = await rpc("admin_list_users_v2", {
         p_search: $("#admin-user-search")?.value.trim() || null,
         p_limit: state.pageSize,
         p_offset: state.page * state.pageSize
@@ -320,19 +356,22 @@
     }
   }
 
-  async function revokeCourtesy(entitlementId) {
-    if (!isAdmin() || !window.confirm("¿Quieres retirar esta cortesía Premium?")) return;
+  async function revokeManagedEntitlement(entitlementId, source) {
+    const allowedSources = ["gift", "admin_comp"];
+    if (!isAdmin() || !allowedSources.includes(source)) return;
+    const sourceLabel = source === "gift" ? "el código de regalo" : "la cortesía";
+    if (!window.confirm("¿Quieres retirar el Premium otorgado por " + sourceLabel + "? Si la cuenta tiene otro acceso Premium vigente, ese otro acceso seguirá activo.")) return;
     try {
-      await rpc("admin_revoke_entitlement", {
+      await rpc("admin_revoke_gift_entitlement", {
         p_entitlement_id: entitlementId,
-        p_note: "Cortesía retirada desde Administración"
+        p_note: "Acceso " + (source === "gift" ? "de regalo" : "de cortesía") + " retirado desde Administración"
       });
-      setNotice("La cortesía se retiró correctamente.", "success");
+      setNotice("Se retiró el acceso " + (source === "gift" ? "de regalo" : "de cortesía") + ". Cualquier otro acceso Premium independiente permanece intacto.", "success");
       await loadSummary();
       await loadUsers();
     } catch (error) {
-      console.error("SPORTSLAB admin revoke error:", error);
-      setNotice("No se pudo retirar la cortesía. " + (error.message || "Inténtalo de nuevo."), "error");
+      console.error("SPORTSLAB admin entitlement revoke error:", error);
+      setNotice("No se pudo retirar ese acceso. " + (error.message || "Inténtalo de nuevo."), "error");
     }
   }
 
@@ -446,7 +485,7 @@
     const grant = event.target.closest("[data-grant-id]");
     const revoke = event.target.closest("[data-revoke-id]");
     if (grant) openGrantDialog(grant.dataset.grantId, grant.dataset.grantEmail);
-    if (revoke) revokeCourtesy(revoke.dataset.revokeId);
+    if (revoke) revokeManagedEntitlement(revoke.dataset.revokeId, revoke.dataset.revokeSource);
   });
   $("#admin-grant-form")?.addEventListener("submit", grantPremium);
   $("#admin-grant-cancel")?.addEventListener("click", closeGrantDialog);
