@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="SPORTSLAB: análisis, estadísticas y tendencias de NFL en Gridiron Lab.">
   <title>SPORTSLAB | Gridiron Lab — NFL Analytics</title>
-  <link rel="stylesheet" href="styles.css?v=20261130-admin-v3">
+  <link rel="stylesheet" href="styles.css?v=20261201-gift-redemption-v1">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -248,6 +248,14 @@
         <span class="account-plan-badge" id="account-plan-badge">FREE</span>
       </div>
       <p class="account-plan-description" id="account-plan-description">Consulta pública de estadísticas.</p>
+      <form class="account-gift-form" id="account-gift-form" hidden>
+        <label for="account-gift-code">¿Tienes un código de regalo?</label>
+        <div class="account-gift-row">
+          <input id="account-gift-code" name="gift-code" type="text" maxlength="51" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SL-..." aria-describedby="account-gift-hint" required>
+          <button class="account-gift-submit" id="account-gift-submit" type="submit">Canjear</button>
+        </div>
+        <p class="account-gift-hint" id="account-gift-hint">Introduce tu código para activar Premium en esta cuenta.</p>
+      </form>
       <button class="account-admin-open" id="account-admin-open" type="button" hidden>Abrir administración</button>
       <button class="account-signout" id="account-signout" type="button">Cerrar sesión</button>
     </section>
@@ -286,7 +294,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261130-admin-v3"></script>
-  <script src="auth.js?v=20261130-private-admin-v1"></script>
+  <script src="auth.js?v=20261201-gift-redemption-v1"></script>
   <script src="app.js?v=20261130-private-admin-v1"></script>
   <script src="admin.js?v=20261130-private-admin-v1"></script>
 </body>
