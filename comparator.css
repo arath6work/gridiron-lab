@@ -92,3 +92,141 @@
 .cmp-access-button span{font-size:16px;line-height:1}
 .cmp-access-footnote{margin:17px 0 0;color:#9aa3af;font-size:9px;line-height:1.5}
 @media(max-width:600px){.cmp-access-shell{min-height:370px;padding:10px 0}.cmp-access-card{padding:28px 18px;border-radius:12px}.cmp-access-card h2{font-size:30px}.cmp-access-copy{font-size:11px}.cmp-access-features{grid-template-columns:1fr;gap:8px;max-width:300px;margin-bottom:19px}.cmp-access-status{font-size:9px}}
+
+
+/* MOBILE REFINEMENT — Matchup Lab (desktop rules intentionally untouched) */
+@media (max-width:700px){
+  #view-comparador,.cmp-shell,.cmp-results{min-width:0;max-width:100%}
+  .cmp-shell{gap:12px}
+  .cmp-hero{gap:7px}
+  .cmp-hero h2{font-size:29px;line-height:1.08}
+  .cmp-hero-copy{max-width:42rem;font-size:11px;line-height:1.55}
+  .cmp-context{align-self:flex-start;font-size:9px}
+
+  /* Team selectors: two equal, readable pickers; VS gets its own row. */
+  .cmp-pickers{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"team-a team-b" "versus versus";
+    gap:10px 9px;padding:12px;
+  }
+  .cmp-picker.cmp-a{grid-area:team-a}
+  .cmp-picker.cmp-b{grid-area:team-b}
+  .cmp-vs{grid-area:versus;display:flex;justify-content:center;align-items:center;gap:12px}
+  .cmp-vs>b{font-size:16px}
+  .cmp-vs button{width:30px;height:30px;flex:0 0 30px}
+  .cmp-picker label{font-size:9px;letter-spacing:.8px}
+  .cmp-picker-input{gap:5px}
+  .cmp-picker-input>span{display:grid;width:22px;height:22px;flex:0 0 22px;font-size:13px}
+  .cmp-picker select{min-height:39px;padding:8px 7px;font-size:11px;line-height:1.25}
+  .cmp-picker-preview{min-height:34px;gap:6px;margin-top:6px}
+  .cmp-picker-preview .cmp-logo{width:23px;height:23px;min-width:23px;flex-basis:23px}
+  .cmp-picker-preview strong{font-size:10px;line-height:1.2}
+  .cmp-picker-preview span{font-size:8px;line-height:1.25}
+
+  /* Keep both teams comparable without squeezing labels into tiny text. */
+  .cmp-scoreboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cmp-team-card{padding:11px 9px}
+  .cmp-card-team{align-items:flex-start;gap:7px}
+  .cmp-card-team .cmp-logo{width:32px;height:32px;min-width:32px;flex-basis:32px}
+  .cmp-card-team span{font-size:8px;line-height:1.3;letter-spacing:.25px}
+  .cmp-card-team h3{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+  .cmp-record{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;margin-top:10px}
+  .cmp-record strong{font-size:25px;line-height:1}
+  .cmp-record span{font-size:9px;line-height:1.3}
+  .cmp-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px;padding-top:9px}
+  .cmp-kpis>div{gap:4px;min-width:0}
+  .cmp-kpis small{font-size:8px;letter-spacing:.1px;line-height:1.2}
+  .cmp-kpis b{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+
+  .cmp-panel{padding:13px 11px;border-radius:10px}
+  .cmp-heading{gap:8px;margin-bottom:12px}
+  .cmp-heading h3{font-size:14px;line-height:1.2}
+  .cmp-heading>span{font-size:8px;line-height:1.35;letter-spacing:.35px}
+  .cmp-panel-copy{font-size:10px;line-height:1.45}
+  .cmp-balance{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:5px}
+  .cmp-balance>div{min-width:0;gap:4px}
+  .cmp-balance>div>span{font-size:9px;letter-spacing:.3px}
+  .cmp-balance>div>b{font-size:27px}
+  .cmp-balance>div>small{font-size:8px;line-height:1.3}
+  .cmp-balance .cmp-ties{padding:6px 3px}
+  .cmp-balance .cmp-ties>b{font-size:21px!important}
+
+  /* Metrics become readable two-team rows: label + bars, then both values. */
+  .cmp-metric-head{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px;padding-bottom:8px;font-size:9px;letter-spacing:.5px
+  }
+  .cmp-metric-head span:nth-child(2){display:none}
+  .cmp-metric-head span:first-child{text-align:left}
+  .cmp-metric-head span:last-child{text-align:right}
+  .cmp-metric{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"metric metric" "value-a value-b";
+    gap:8px 12px;padding:11px 0
+  }
+  .cmp-mid{grid-area:metric;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .cmp-mid>strong{margin:0;font-size:11px;line-height:1.3;text-align:left}
+  .cmp-bars{gap:5px}
+  .cmp-bars>span{height:6px}
+  .cmp-val{grid-area:value-a;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;min-width:0}
+  .cmp-val-b{grid-area:value-b;justify-content:flex-end;text-align:right}
+  .cmp-val b{font-size:13px;line-height:1.2}
+  .cmp-val small{font-size:9px;line-height:1.2}
+  .cmp-win-a .cmp-val:first-child b,.cmp-win-b .cmp-val-b b{font-weight:950}
+
+  .cmp-lower-grid{grid-template-columns:minmax(0,1fr);gap:11px;margin-top:11px}
+  .cmp-week-label{width:112px;flex:0 0 112px;font-size:8px}
+  .cmp-week-label select{width:100%;min-height:36px;padding:7px 8px;font-size:10px}
+  .cmp-weekly{gap:8px}
+  .cmp-week-card{padding:11px}
+  .cmp-week-card-head{gap:8px;align-items:flex-start}
+  .cmp-week-card-head .cmp-logo{width:25px;height:25px;min-width:25px;flex:0 0 25px}
+  .cmp-week-card-head strong{font-size:11px;line-height:1.25}
+  .cmp-week-card-head span{font-size:9px;line-height:1.35}
+  .cmp-week-card-head em{font-size:8px;white-space:nowrap}
+  .cmp-week-score{margin:9px 0;font-size:27px}
+  .cmp-week-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  .cmp-week-stats>div{gap:4px;min-width:0}
+  .cmp-week-stats small{font-size:9px;line-height:1.25}
+  .cmp-week-stats b{font-size:12px;line-height:1.2}
+  .cmp-date{font-size:9px}
+
+  /* Wide tables remain complete and can be deliberately swiped horizontally. */
+  .cmp-table-wrap{position:relative;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+  .cmp-table-wrap:after{
+    content:"Desliza para ver todas las columnas →";
+    display:block;position:sticky;left:0;width:max-content;
+    padding:7px 0 1px;color:#8a94a3;font-size:9px;line-height:1.3
+  }
+  .cmp-table{width:max-content;min-width:100%;white-space:normal}
+  .cmp-table th{padding:10px 8px;font-size:9px;line-height:1.25;white-space:nowrap}
+  .cmp-table td{padding:9px 8px;font-size:10px;line-height:1.3;white-space:nowrap}
+  .cmp-opponent{gap:6px;max-width:180px}
+  .cmp-opponent .cmp-logo{width:22px;height:22px;min-width:22px;flex-basis:22px}
+  .cmp-opponent b{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+  .cmp-table td small{font-size:9px}
+  .cmp-history-table{min-width:540px}
+  .cmp-h2h-match{gap:5px;font-size:9px}
+  .cmp-h2h-match .cmp-logo{width:19px;height:19px;min-width:19px;flex:0 0 19px}
+  .cmp-empty,.cmp-empty-inline{font-size:11px;line-height:1.55}
+  .cmp-disclaimer{font-size:9px;line-height:1.6}
+}
+
+@media(max-width:390px){
+  .cmp-shell{gap:10px}
+  .cmp-hero h2{font-size:27px}
+  .cmp-pickers{gap:9px 6px;padding:10px}
+  .cmp-picker select{font-size:10px;padding:8px 5px}
+  .cmp-picker-preview strong{font-size:9px}
+  .cmp-team-card{padding:10px 7px}
+  .cmp-card-team .cmp-logo{width:28px;height:28px;min-width:28px;flex-basis:28px}
+  .cmp-card-team h3{font-size:10px}
+  .cmp-record strong{font-size:23px}
+  .cmp-kpis{gap:3px}
+  .cmp-kpis small{font-size:7px}
+  .cmp-kpis b{font-size:10px}
+  .cmp-panel{padding:11px 9px}
+  .cmp-balance>div>b{font-size:24px}
+  .cmp-metric{gap:7px 8px}
+  .cmp-val b{font-size:12px}
+}
