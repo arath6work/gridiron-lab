@@ -190,10 +190,29 @@ function gameRow(g,compact=false){
   ? `<tr class="game-clickable game-row-compact" data-game-id="${g.gameId||''}" tabindex="0" role="button"><td class="game-week">W${g.week}</td><td class="team-cell game-away">${teamLogo(g.away)}<span class="game-team-name">${g.awayName}</span></td><td class="score game-away-score">${g.awayPts ?? '—'}</td><td class="team-cell game-home">${teamLogo(g.home)}<span class="game-team-name">${g.homeName}</span></td><td class="score game-home-score">${g.homePts ?? '—'}</td><td class="game-datetime">${localDateTime.date}${localDateTime.time?` · ${localDateTime.time}`:''}</td><td class="game-status">${status}</td></tr>`
   : `<tr class="game-clickable game-row-full" data-game-id="${g.gameId||''}" tabindex="0" role="button" aria-label="Ver estadísticas ${g.awayName} contra ${g.homeName}"><td class="game-week">W${g.week}</td><td class="game-datetime"><span>${localDateTime.date}</span>${localDateTime.time?`<span>${localDateTime.time}</span>`:''}${status==='FINAL'?'<span class="game-mobile-final">FINAL</span>':''}</td><td class="team-cell game-away">${teamLogo(g.away)}<span class="game-team-name">${g.awayName}</span></td><td class="score game-away-score">${g.awayPts ?? '—'}</td><td class="game-at">${mobileSchedule ? "" : "@"}</td><td class="score game-home-score">${g.homePts ?? '—'}</td><td class="team-cell game-home">${teamLogo(g.home)}<span class="game-team-name">${g.homeName}</span></td><td class="game-status"><span class="${status==='FINAL'?'status-final':'muted'}">${mobileSchedule ? "" : status}</span></td></tr>`;
 }
+function syncQuinielaLink(){
+ const link=$('#quiniela-launch');
+ if(!link)return;
+ const selected=$('#week-filter')?.value||'all';
+ const week=selected==='all'?defaultScheduleWeek():Number(selected);
+ if(week==null){
+  link.href='quiniela.html';
+  link.setAttribute('aria-disabled','true');
+  return;
+ }
+ link.removeAttribute('aria-disabled');
+ const params=new URLSearchParams({
+  season:currentSeason(),
+  type:String($('#game-type')?.value||'REG').toUpperCase(),
+  week:String(week)
+ });
+ link.href='quiniela.html?'+params.toString();
+}
 function renderGames(){
  const search=($('#game-search')?.value||'').toLowerCase();
  const week=$('#week-filter')?.value||'all';
  const filtered=sortGames(games).filter(g=>(week==='all'||String(g.week)===week)&&`${g.away} ${g.home} ${g.awayName} ${g.homeName}`.toLowerCase().includes(search));
+ syncQuinielaLink();
  const gamesTable=$('#games-table');
  const table=gamesTable?.closest('table');
  const header=table?.querySelector('thead tr');
