@@ -71,3 +71,11 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
  .q-footer{margin-top:6px;padding:6px 0}
  #q-save-status{font-size:8px}
 }
+
+/* Launch control embedded at the end of the Partidos tab. */
+.quiniela-launch-row{display:flex;justify-content:flex-end;align-items:center;margin:14px 0 2px}
+.quiniela-launch-button{display:inline-flex;align-items:center;gap:10px;min-height:39px;padding:0 15px;border:1px solid #cbd5e2;border-radius:8px;background:#fff;color:#27364b;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.15px;box-shadow:0 3px 10px #17243a12;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.quiniela-launch-button span{font-size:14px;color:#d7192d}
+.quiniela-launch-button:hover{border-color:#9eafc6;box-shadow:0 5px 14px #17243a1c;transform:translateY(-1px)}
+.quiniela-launch-button[aria-disabled="true"]{opacity:.45;pointer-events:none}
+@media(max-width:700px){.quiniela-launch-row{margin:12px 0 0}.quiniela-launch-button{min-height:38px;padding:0 13px;font-size:10px}}
