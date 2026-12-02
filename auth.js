@@ -7,6 +7,9 @@
   const form = $("#auth-form");
   const configNote = $("#account-config-note");
   const accountPanel = $("#account-panel");
+  const giftForm = $("#account-gift-form");
+  const giftInput = $("#account-gift-code");
+  const giftSubmit = $("#account-gift-submit");
   const feedback = $("#account-feedback");
 
   if (!dialog || !trigger || !form || !feedback) return;
@@ -82,6 +85,7 @@
     currentAccess = null;
     trigger.textContent = "Cuenta";
     accountPanel.hidden = true;
+    if (giftForm) giftForm.hidden = true;
     form.hidden = !configured;
     configNote.hidden = configured;
     if (!configured) {
@@ -110,6 +114,7 @@
     badge.dataset.tier = !verified ? "unknown" : (isPremium ? "premium" : "free");
 
     const description = $("#account-plan-description");
+    if (giftForm) giftForm.hidden = !verified || isPremium;
     if (!verified) {
       description.textContent = "No pudimos comprobar tus permisos. El acceso Premium permanece desactivado hasta verificar la cuenta.";
     } else if (isPremium) {
@@ -134,10 +139,12 @@
         throw new Error("Respuesta de cuenta no válida.");
       }
       showSignedIn(user, data.access);
+      return true;
     } catch (error) {
       console.error("SPORTSLAB account status error:", error);
       showSignedIn(user, null);
       setFeedback("Sesión iniciada, pero no se pudo verificar el nivel de acceso. Premium queda bloqueado.", "error");
+      return false;
     }
   };
 
@@ -209,6 +216,63 @@
       setFeedback(message, "error");
     } finally {
       setBusy(false);
+    }
+  });
+
+  giftForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!client || busy || !giftInput || !giftSubmit) return;
+
+    const code = giftInput.value.trim();
+    if (!/^SL-[0-9A-F]{48}$/i.test(code)) {
+      setFeedback("El código no tiene el formato esperado. Revisa que esté completo.", "error");
+      giftInput.focus();
+      return;
+    }
+
+    if (!window.crypto?.subtle || typeof TextEncoder === "undefined") {
+      setFeedback("Este navegador no permite validar el código de forma segura. Actualiza Chrome e inténtalo de nuevo.", "error");
+      return;
+    }
+
+    giftInput.disabled = true;
+    giftSubmit.disabled = true;
+    giftSubmit.textContent = "Canjeando…";
+    setFeedback("");
+    try {
+      const normalizedCode = code.toLowerCase();
+      const bytes = new TextEncoder().encode(normalizedCode);
+      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      const codeHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+      const { error } = await client.rpc("redeem_gift_code", { p_code_hash: codeHash });
+      if (error) {
+        if (error.code === "23505") {
+          throw new Error("Esta cuenta ya canjeó ese código.");
+        }
+        if (error.code === "22023") {
+          throw new Error("El código no es válido, venció o ya no tiene usos disponibles.");
+        }
+        if (error.code === "28000") {
+          throw new Error("Tu sesión venció. Inicia sesión nuevamente.");
+        }
+        throw new Error("No se pudo canjear el código. Inténtalo de nuevo.");
+      }
+
+      giftInput.value = "";
+      const refreshed = await refreshAccount(currentUser);
+      if (refreshed && currentAccess?.isPremium === true) {
+        setFeedback("¡Código canjeado! Tu acceso Premium está activo.", "success");
+      } else {
+        setFeedback("El código se aplicó, pero no pudimos actualizar tu plan. Cierra y vuelve a abrir Mi cuenta.", "error");
+      }
+    } catch (error) {
+      console.error("SPORTSLAB gift redemption error:", error);
+      setFeedback(error.message || "No se pudo canjear el código.", "error");
+    } finally {
+      giftInput.disabled = false;
+      giftSubmit.disabled = false;
+      giftSubmit.textContent = "Canjear";
     }
   });
 
