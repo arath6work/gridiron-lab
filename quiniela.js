@@ -26,8 +26,8 @@
       const away=escapeHtml(g.awayName||g.away), home=escapeHtml(g.homeName||g.home);
       const awayCode=escapeHtml(g.away), homeCode=escapeHtml(g.home);
       const date=g.gameday?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short"}).format(new Date(g.gameday+"T12:00:00")):"";
-      const option=(side,code,name,abbr)=>'<label class="q-pick '+(pick===side?"selected":"")+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="'+side+'" data-key="'+escapeHtml(key)+'" '+(pick===side?"checked":"")+'><span class="q-check" aria-hidden="true">✓</span>'+logo(abbr)+'<span class="q-pick-name">'+name+'</span></label>';
-      return '<article class="q-game-card"><div class="q-game-top"><span>W'+escapeHtml(g.week)+' · '+String(i+1).padStart(2,"0")+'</span><span>'+escapeHtml(date)+'</span></div><div class="q-matchup">'+option("away",awayCode,away,g.away)+'<span class="q-at">VS</span>'+option("home",homeCode,home,g.home)+'</div></article>';
+      const option=(side,code,name,abbr,fullName)=>'<label class="q-list-team '+(pick===side?"selected":"")+' q-'+side+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="'+side+'" data-key="'+escapeHtml(key)+'" '+(pick===side?"checked":"")+'><span class="q-check" aria-hidden="true">✓</span>'+logo(abbr)+'<span class="q-team-full">'+name+'</span><span class="q-team-mobile">'+escapeHtml(abbr)+'</span></label>';
+      return '<article class="q-game-row"><span class="q-game-index">'+String(i+1).padStart(2,"0")+'</span>'+option("away",awayCode,away,g.away,away)+'<span class="q-at">@</span>'+option("home",homeCode,home,g.home,home)+'<span class="q-game-date">'+escapeHtml(date)+'</span></article>';
     }).join("");
     updateProgress();
   };
@@ -48,7 +48,11 @@
   const loadSaved=async()=>{
     if(!state.user||!state.client)return;
     const {data,error}=await state.client.from("quinielas").select("picks").eq("user_id",state.user.id).eq("season",Number(season)).eq("game_type",type).eq("week",week).maybeSingle();
-    if(error){setStatus("No se pudo consultar la quiniela guardada. Ejecuta la migración SQL de SPORTSLAB si aún no está instalada.","error");return;}
+    if(error){
+      const missing=error.code==="42P01"||/relation .*quinielas.* does not exist/i.test(error.message||"");
+      setStatus(missing?"Falta crear la tabla quinielas. Ejecuta supabase/005_quinielas.sql en Supabase → SQL Editor.":"Error al recuperar ("+(error.code||"Supabase")+"): "+(error.message||"revisa permisos y políticas RLS"),"error");
+      return;
+    }
     if(data?.picks&&typeof data.picks==="object"){
       state.picks=Object.fromEntries(Object.entries(data.picks).filter(([,value])=>value==="away"||value==="home"));
       render();setStatus("Quiniela recuperada de tu cuenta.","success");
@@ -61,7 +65,12 @@
       user_id:state.user.id,season:Number(season),game_type:type,week,picks:Object.fromEntries(Object.entries(state.picks).filter(([,value])=>value==="away"||value==="home")),updated_at:new Date().toISOString()
     },{onConflict:"user_id,season,game_type,week"});
     state.busy=false;updateProgress();
-    if(error){setStatus("No se pudo guardar. Comprueba que la tabla quinielas esté creada en Supabase.","error");return;}
+    if(error){
+      const missing=error.code==="42P01"||/relation .*quinielas.* does not exist/i.test(error.message||"");
+      const denied=error.code==="42501";
+      setStatus(missing?"No existe public.quinielas. Ejecuta supabase/005_quinielas.sql en Supabase → SQL Editor.":denied?"Supabase bloqueó el guardado (RLS). Revisa las políticas de la tabla quinielas.":"Error al guardar ("+(error.code||"Supabase")+"): "+(error.message||"inténtalo de nuevo"),"error");
+      return;
+    }
     setStatus("Quiniela guardada. Podrás recuperarla cuando vuelvas a esta semana.","success");
   };
   const initAuth=async()=>{
