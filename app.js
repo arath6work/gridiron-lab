@@ -92,7 +92,8 @@ const views = {
   const view=document.createElement('section');
   view.id='view-comparador';
   view.className='view';
-  main.appendChild(view);
+  const footer=main.querySelector(':scope > footer');
+  if(footer)main.insertBefore(view,footer);else main.appendChild(view);
  }
 })();
 
@@ -1318,6 +1319,8 @@ renderGames();renderOffense();renderDefense();renderStandings();renderSortable('
 function syncOverviewHeaderControls(view){
  const heading=document.querySelector('.page-heading');
  if(heading) heading.classList.toggle('overview-no-filters',view==='overview');
+ const main=document.querySelector('.main');
+ if(main)main.classList.toggle('comparator-active',view==='comparador');
 }
 
 // En Administración se simplifica la navegación: solo queda el acceso Inicio.
