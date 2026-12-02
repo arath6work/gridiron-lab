@@ -270,7 +270,59 @@
     renderPreview(a,"a");renderPreview(b,"b");renderScoreboard(a,b);renderMetrics(a,b);renderResultPanels();
   }
 
-  buildView();
+  function accountStatusMessage(account){
+    if(account.user && account.access && typeof account.access.isPremium === "boolean" && account.access.isPremium !== true && account.access.isAdmin !== true){
+      return "Tu cuenta tiene acceso Free. El comparador es una herramienta Premium. Abre Mi cuenta para consultar tu plan o canjear un código de regalo.";
+    }
+    if(account.user){
+      return "Estamos verificando los permisos de tu cuenta. El comparador permanecerá bloqueado hasta confirmar el acceso.";
+    }
+    return "Inicia sesión o crea una cuenta SPORTSLAB para verificar tu acceso. Si tienes un código Premium, podrás canjearlo desde Mi cuenta.";
+  }
+
+  function renderLocked(account){
+    state.ready=false;
+    root.innerHTML=[
+      '<div class="cmp-access-shell">',
+        '<section class="cmp-access-card" aria-labelledby="cmp-access-title">',
+          '<div class="cmp-access-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>',
+          '<p class="cmp-eyebrow">SPORTSLAB PREMIUM · MATCHUP LAB</p>',
+          '<h2 id="cmp-access-title">Compara equipos más allá del marcador.</h2>',
+          '<p class="cmp-access-copy">Una herramienta de análisis para enfrentar el rendimiento de dos equipos y encontrar ventajas que no aparecen en la tabla.</p>',
+          '<div class="cmp-access-features">',
+            '<span>Estadísticas ofensivas y defensivas</span>',
+            '<span>EPA por jugada y Success Rate</span>',
+            '<span>Rivales en común e historial directo</span>',
+            '<span>Resultados y métricas por semana</span>',
+          '</div>',
+          '<p class="cmp-access-status" id="cmp-access-status" role="status" aria-live="polite"></p>',
+          '<button class="cmp-access-button" type="button" data-cmp-open-account>ABRIR MI CUENTA <span aria-hidden="true">→</span></button>',
+          '<p class="cmp-access-footnote">Las estadísticas públicas de Gridiron Lab siguen disponibles en las demás secciones.</p>',
+        '</section>',
+      '</div>'
+    ].join("");
+    const status=$("#cmp-access-status");
+    if(status)status.textContent=accountStatusMessage(account||{user:null,access:null});
+    root.querySelector("[data-cmp-open-account]")?.addEventListener("click",()=>document.querySelector("#account-trigger")?.click());
+  }
+
+  function syncAccountAccess(account){
+    const access=account?.access;
+    const allowed=access?.isPremium===true||access?.isAdmin===true;
+    if(allowed){
+      if(!state.ready)buildView();
+      return;
+    }
+    renderLocked(account||{user:null,access:null});
+  }
+
+  const currentAccount=()=>({
+    user:window.SPORTSLAB_AUTH?.user||null,
+    access:window.SPORTSLAB_AUTH?.access||null
+  });
+  window.addEventListener("sportslab:account-change",event=>syncAccountAccess(event.detail||currentAccount()));
+  syncAccountAccess(currentAccount());
+
   document.querySelector('.nav-item[data-view="comparador"]')?.addEventListener("click",()=>window.setTimeout(render,0));
   document.querySelector("#season")?.addEventListener("change",()=>window.setTimeout(render,0));
   document.querySelector("#game-type")?.addEventListener("change",()=>window.setTimeout(render,0));
