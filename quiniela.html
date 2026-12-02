@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <meta name="description" content="Crea, marca y guarda tu quiniela semanal de NFL en SPORTSLAB.">
+  <title>Quiniela NFL | SPORTSLAB</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="quiniela.css?v=20261202-v1">
+</head>
+<body class="quiniela-page">
+  <header class="q-topbar">
+    <a class="q-brand" href="index.html" aria-label="Volver a SPORTSLAB"><span>SPORTS</span><b>LAB</b></a>
+    <a class="q-back" href="index.html">← Volver a Partidos</a>
+  </header>
+  <main class="q-main">
+    <section class="q-hero">
+      <p class="q-eyebrow">GRIDIRON LAB · NFL PICKS</p>
+      <h1>Mi quiniela</h1>
+      <p class="q-subtitle">Marca quién gana cada encuentro. Después guarda tu pronóstico o captura la tarjeta para compartirla.</p>
+      <div class="q-meta"><span id="q-season">TEMPORADA —</span><span id="q-week">SEMANA —</span><span id="q-type">REGULAR</span></div>
+    </section>
+    <section class="q-account" id="q-account">
+      <div class="q-account-copy"><strong id="q-account-title">Quiniela sin guardar</strong><span id="q-account-note">Puedes jugar sin iniciar sesión. Inicia sesión para guardar y recuperar tus selecciones.</span></div>
+      <div class="q-account-actions" id="q-account-actions">
+        <button class="q-button q-button-secondary" id="q-login-toggle" type="button">Iniciar sesión</button>
+      </div>
+      <form class="q-login-form" id="q-login-form" hidden>
+        <label>Correo electrónico<input id="q-email" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input id="q-password" type="password" autocomplete="current-password" required></label>
+        <div class="q-login-actions"><button class="q-button q-button-secondary" id="q-login-cancel" type="button">Cancelar</button><button class="q-button q-button-primary" type="submit">Entrar</button></div>
+        <p id="q-login-feedback" role="status"></p>
+      </form>
+    </section>
+    <div class="q-toolbar">
+      <div><strong id="q-progress">0 de 0 pronósticos</strong><span>Selecciona una opción por partido</span></div>
+      <div class="q-toolbar-actions"><button class="q-button q-button-secondary" id="q-clear" type="button">Limpiar</button><button class="q-button q-button-primary" id="q-save" type="button" disabled>Guardar quiniela</button></div>
+    </div>
+    <section class="q-games" id="q-games" aria-live="polite"><p class="q-loading">Cargando partidos…</p></section>
+    <footer class="q-footer">
+      <span id="q-save-status">Tus selecciones no se guardan automáticamente.</span>
+      <button class="q-button q-button-primary q-capture" id="q-capture" type="button">Preparar captura</button>
+    </footer>
+    <p class="q-disclaimer">Los pronósticos son recreativos. Esta quiniela no representa apuestas ni garantiza resultados.</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=20261130-admin-v3"></script>
+  <script src="quiniela.js?v=20261202-v1"></script>
+</body>
+</html>
