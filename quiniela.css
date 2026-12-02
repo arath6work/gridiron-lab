@@ -79,3 +79,10 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
 .quiniela-launch-button:hover{border-color:#9eafc6;box-shadow:0 5px 14px #17243a1c;transform:translateY(-1px)}
 .quiniela-launch-button[aria-disabled="true"]{opacity:.45;pointer-events:none}
 @media(max-width:700px){.quiniela-launch-row{margin:12px 0 0}.quiniela-launch-button{min-height:38px;padding:0 13px;font-size:10px}}
+
+.q-capture-mode .q-topbar,.q-capture-mode .q-account,.q-capture-mode .q-toolbar-actions,.q-capture-mode .q-disclaimer{display:none!important}
+.q-capture-mode .q-main{margin-top:16px}
+.q-capture-mode .q-hero{margin-bottom:10px}
+.q-capture-mode .q-toolbar{margin:8px 0}
+.q-capture-mode .q-capture{display:none!important}
+.q-capture-mode .q-game-card{box-shadow:none}
