@@ -311,6 +311,9 @@
     const allowed=access?.isPremium===true||access?.isAdmin===true;
     if(allowed){
       if(!state.ready)buildView();
+      // Los datos NFL pueden haber terminado de cargar antes de confirmar el acceso.
+      // Renderiza siempre al habilitar la vista para poblar los selectores.
+      render();
       return;
     }
     renderLocked(account||{user:null,access:null});
