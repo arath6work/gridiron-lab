@@ -162,3 +162,51 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
 
 /* Keep a small exit control available after entering capture mode. */
 .q-capture-mode .q-capture{display:inline-flex!important;opacity:.55;min-height:24px;padding:0 8px;font-size:9px}
+
+/* Matchday list layout — one matchup per row, matching the main schedule. */
+.q-games{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid #dce3ec;border-radius:10px;overflow:hidden;background:#fff}
+.q-game-row{display:grid;grid-template-columns:34px minmax(0,1fr) 34px minmax(0,1fr) 58px;align-items:stretch;min-width:0;min-height:54px;border-bottom:1px solid #e5eaf0;background:#fff}
+.q-game-row:last-child{border-bottom:0}
+.q-game-index{display:flex;align-items:center;justify-content:center;color:#9aa5b3;font-size:9px;font-weight:850}
+.q-list-team{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:7px 12px;border:0;background:#fff;color:#25344a;font-size:13px;font-weight:750;cursor:pointer;transition:background .12s,color .12s}
+.q-list-team input{position:absolute;opacity:0;pointer-events:none}
+.q-list-team .q-team-logo{width:27px;height:27px;flex:0 0 27px;object-fit:contain}
+.q-list-team .q-check{display:grid;place-items:center;flex:0 0 17px;width:17px;height:17px;border:1.5px solid #aeb9c7;border-radius:4px;background:#fff;color:transparent;font-size:11px;font-weight:1000}
+.q-team-full{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-team-mobile{display:none}
+.q-list-team.selected{background:#dce8f7;color:#183d69;box-shadow:inset 0 0 0 2px #5279ad}
+.q-list-team.selected .q-check{border-color:#214f86;background:#214f86;color:#fff}
+.q-list-team:focus-within{outline:2px solid #5279ad;outline-offset:-2px}
+.q-list-team.q-home{justify-content:flex-end;text-align:right}
+.q-list-team.q-home .q-check{order:3}
+.q-list-team.q-home .q-team-logo{order:2}
+.q-list-team.q-home .q-team-full{order:1}
+.q-at{display:flex;align-items:center;justify-content:center;color:#8d98a8;font-size:12px;font-weight:900}
+.q-game-date{display:flex;align-items:center;justify-content:center;color:#8e99a8;font-size:9px;font-weight:750}
+.q-empty{border:0}
+@media(max-width:700px){
+ .q-games{border-radius:7px}
+ .q-game-row{grid-template-columns:20px minmax(0,1fr) 18px minmax(0,1fr);min-height:43px}
+ .q-game-index{font-size:8px}
+ .q-list-team{gap:5px;padding:4px 5px;font-size:10px}
+ .q-list-team .q-team-logo{display:block;width:21px;height:21px;flex-basis:21px}
+ .q-list-team .q-check{flex:0 0 14px;width:14px;height:14px;border-radius:3px;font-size:9px}
+ .q-team-full{display:none}
+ .q-team-mobile{display:block;font-size:10px;font-weight:900;letter-spacing:.2px}
+ .q-list-team.q-home{justify-content:flex-start}
+ .q-list-team.q-home .q-check{order:0}
+ .q-list-team.q-home .q-team-logo{order:1}
+ .q-list-team.q-home .q-team-mobile{order:2}
+ .q-at{font-size:10px}
+ .q-game-date{display:none}
+ .q-capture-mode .q-game-row{min-height:37px}
+ .q-capture-mode .q-list-team{padding:3px 4px}
+ .q-capture-mode .q-list-team .q-team-logo{width:18px;height:18px;flex-basis:18px}
+ .q-capture-mode .q-list-team .q-check{width:12px;height:12px;flex-basis:12px}
+ .q-capture-mode .q-team-mobile{font-size:9px}
+}
+@media(min-width:701px){
+ .q-game-row:nth-child(even){background:#fafbfd}
+ .q-game-row:nth-child(even) .q-list-team{background:#fafbfd}
+ .q-list-team.selected{background:#dce8f7!important}
+}
