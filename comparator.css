@@ -74,3 +74,21 @@
  .cmp-h2h-match{gap:3px;font-size:7px}
 }
 @media(max-width:390px){.cmp-pickers{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:3px}.cmp-picker select{padding:8px 4px}.cmp-vs>b{font-size:13px}.cmp-vs button{width:24px;height:24px}.cmp-kpis{grid-template-columns:1fr}}
+
+/* Premium access gate */
+.cmp-access-shell{display:grid;place-items:center;min-height:430px;padding:18px 10px}
+.cmp-access-card{width:min(100%,680px);padding:38px 42px;border:1px solid #dfe4eb;border-radius:16px;background:radial-gradient(circle at 50% 0%,#f1f5fb 0,transparent 47%),#fff;box-shadow:0 12px 36px #17243a0d;text-align:center}
+.cmp-access-lock{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 17px;border:1px solid #dbe3ef;border-radius:16px;background:#f2f5fa;color:#385a91}
+.cmp-access-lock svg{width:27px;height:27px}
+.cmp-access-card>.cmp-eyebrow{margin-bottom:10px}
+.cmp-access-card h2{max-width:520px;margin:0 auto;color:#17243a;font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1.05}
+.cmp-access-copy{max-width:500px;margin:12px auto 21px;color:#687487;font-size:12px;line-height:1.65}
+.cmp-access-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px;max-width:490px;margin:0 auto 23px;text-align:left}
+.cmp-access-features span{position:relative;padding-left:19px;color:#344258;font-size:10px;font-weight:750;line-height:1.5}
+.cmp-access-features span:before{position:absolute;left:0;top:0;color:#24815b;content:'✓';font-size:12px;font-weight:900}
+.cmp-access-status{max-width:500px;min-height:34px;margin:0 auto 13px;color:#6f7b8d;font-size:10px;line-height:1.55}
+.cmp-access-button{display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:42px;padding:0 20px;border:0;border-radius:8px;background:#17243a;color:#fff;font:inherit;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.cmp-access-button:hover{transform:translateY(-1px);background:#263b5d}
+.cmp-access-button span{font-size:16px;line-height:1}
+.cmp-access-footnote{margin:17px 0 0;color:#9aa3af;font-size:9px;line-height:1.5}
+@media(max-width:600px){.cmp-access-shell{min-height:370px;padding:10px 0}.cmp-access-card{padding:28px 18px;border-radius:12px}.cmp-access-card h2{font-size:30px}.cmp-access-copy{font-size:11px}.cmp-access-features{grid-template-columns:1fr;gap:8px;max-width:300px;margin-bottom:19px}.cmp-access-status{font-size:9px}}
