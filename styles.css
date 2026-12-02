@@ -518,3 +518,23 @@ td.sorted-column {
   text-align:center;
 }
 .account-admin-open:hover{border-color:#9bb4e4;background:#edf3ff}
+
+/* SPORTSLAB admin — acciones individuales para accesos de regalo y cortesía. */
+.admin-entitlement-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:6px;
+  max-width:300px;
+  margin-left:auto;
+}
+.admin-entitlement-actions .admin-row-button{
+  white-space:normal;
+}
+@media(max-width:700px){
+  .admin-entitlement-actions{
+    justify-content:flex-start;
+    margin-left:0;
+    max-width:220px;
+  }
+}
