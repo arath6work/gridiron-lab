@@ -211,32 +211,29 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
  .q-list-team.selected{background:#dce8f7!important}
 }
 
-/* =========================================
-   QUINIELA — AJUSTES FINALES DE CAPTURA
-   ========================================= */
+/* ==========================================
+   QUINIELA — VISTA DE CAPTURA CORREGIDA
+   ========================================== */
 
-/* Quitar fechas siempre, tanto en escritorio como móvil */
+/* Ocultar fecha en la vista normal */
 .q-game-date {
   display: none !important;
 }
 
-/* Filas más compactas en escritorio */
+/* Filas compactas en vista normal */
 .q-game-row {
-  min-height: 42px;
+  min-height: 40px;
 }
 
 .q-list-team {
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: 3px;
+  padding-bottom: 3px;
 }
 
-.q-list-team .q-team-logo {
-  width: 23px;
-  height: 23px;
-  flex-basis: 23px;
-}
+/* ------------------------------------------
+   VISTA DE CAPTURA: CONSERVAR DISEÑO DE JUEGOS
+   ------------------------------------------ */
 
-/* Captura: mostrar exclusivamente partidos y botón de salida */
 .q-capture-mode .q-topbar,
 .q-capture-mode .q-hero,
 .q-capture-mode .q-account,
@@ -246,48 +243,74 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
   display: none !important;
 }
 
+/* Contenedor centrado */
 .q-capture-mode .q-main {
-  width: 100%;
-  max-width: 100%;
+  width: min(1120px, calc(100% - 24px));
+  max-width: 1120px;
   margin: 8px auto;
-  padding: 0 8px;
+  padding: 0;
 }
 
+/* Lista centrada y a todo el ancho disponible */
 .q-capture-mode .q-games {
   width: 100%;
-  margin: 0;
-  border-radius: 5px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-radius: 8px;
 }
 
-.q-capture-mode .q-game-index {
-  display: none !important;
-}
-
+/* Ocultar únicamente número y fecha */
+.q-capture-mode .q-game-index,
 .q-capture-mode .q-game-date {
   display: none !important;
 }
 
+/* IMPORTANTE: reconstruir las tres columnas */
 .q-capture-mode .q-game-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    32px
+    minmax(0, 1fr);
   min-height: 34px;
 }
 
+/* Mantener nombres y logos de escritorio */
+.q-capture-mode .q-team-full {
+  display: block !important;
+}
+
+.q-capture-mode .q-team-mobile {
+  display: none !important;
+}
+
+/* Mantener el sombreado completo del equipo seleccionado */
+.q-capture-mode .q-list-team.selected {
+  background: #dce8f7 !important;
+  color: #183d69 !important;
+  box-shadow: inset 0 0 0 2px #5279ad !important;
+}
+
+/* Filas compactas */
 .q-capture-mode .q-list-team {
-  padding-top: 2px;
-  padding-bottom: 2px;
+  min-width: 0;
+  padding: 2px 10px;
 }
 
 .q-capture-mode .q-list-team .q-team-logo {
-  width: 20px;
-  height: 20px;
-  flex-basis: 20px;
+  width: 21px;
+  height: 21px;
+  flex-basis: 21px;
 }
 
-/* El pie conserva únicamente el botón para salir */
+/* Botón discreto y centrado al pie */
 .q-capture-mode .q-footer {
   display: flex !important;
   justify-content: center;
-  margin: 5px 0 0;
-  padding: 4px 0;
+  margin: 6px auto 0;
+  padding: 0;
   border: 0;
 }
 
@@ -297,60 +320,84 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
 
 .q-capture-mode #q-capture {
   display: inline-flex !important;
+  width: auto;
   min-height: 25px;
   padding: 0 12px;
+  border-radius: 6px;
   font-size: 9px;
   opacity: .7;
 }
 
-/* Ajustes específicos para móvil */
+/* ------------------------------------------
+   MÓVIL
+   ------------------------------------------ */
+
 @media (max-width: 700px) {
+
   .q-game-row {
     min-height: 39px;
   }
 
   .q-capture-mode .q-main {
-    width: 100%;
-    margin: 4px auto;
-    padding: 0 4px;
+    width: calc(100% - 16px);
+    max-width: none;
+    margin: 5px auto;
+    padding: 0;
   }
 
-  .q-capture-mode .q-games {
-    gap: 0;
-  }
-
+  /* Tres columnas: visitante, arroba y local */
   .q-capture-mode .q-game-row {
-    min-height: 32px;
     grid-template-columns:
-      0 minmax(0, 1fr) 16px minmax(0, 1fr);
+      minmax(0, 1fr)
+      20px
+      minmax(0, 1fr);
+    min-height: 36px;
   }
 
-  .q-capture-mode .q-game-index {
+  /* Abreviaturas y logos, nunca nombres completos */
+  .q-capture-mode .q-team-full {
     display: none !important;
   }
 
+  .q-capture-mode .q-team-mobile {
+    display: block !important;
+    font-size: 9px;
+    font-weight: 900;
+  }
+
   .q-capture-mode .q-list-team {
-    gap: 4px;
-    padding: 2px 3px;
+    gap: 5px;
+    padding: 2px 5px;
+    min-width: 0;
   }
 
   .q-capture-mode .q-list-team .q-team-logo {
-    width: 17px;
-    height: 17px;
-    flex-basis: 17px;
+    display: block !important;
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
   }
 
   .q-capture-mode .q-list-team .q-check {
-    width: 12px;
-    height: 12px;
-    flex-basis: 12px;
-  }
-
-  .q-capture-mode .q-team-mobile {
-    font-size: 8px;
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
   }
 
   .q-capture-mode .q-at {
-    display: flex;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .q-capture-mode .q-list-team.selected {
+    background: #dce8f7 !important;
+    color: #183d69 !important;
+    box-shadow: inset 0 0 0 2px #5279ad !important;
+  }
+
+  .q-capture-mode #q-capture {
+    min-height: 25px;
+    font-size: 9px;
   }
 }
