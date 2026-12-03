@@ -83,7 +83,7 @@
   const showSignedOut = () => {
     currentUser = null;
     currentAccess = null;
-    trigger.textContent = "Cuenta";
+    trigger.textContent = "Mi cuenta";
     accountPanel.hidden = true;
     if (giftForm) giftForm.hidden = true;
     form.hidden = !configured;

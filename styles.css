@@ -591,3 +591,14 @@ td.sorted-column {
 .account-quiniela-empty,.account-quiniela-metrics>p{grid-column:1/-1;margin:0;padding:12px;color:#718096;font-size:10px;line-height:1.5;text-align:center}
 .account-quiniela-note{margin:9px 0 0;color:#718096;font-size:9px;line-height:1.5}
 @media(max-width:390px){.account-quiniela-panel{padding:10px}.account-quiniela-stat{padding:8px}.account-quiniela-stat strong{font-size:19px}.account-quiniela-table-head,.account-quiniela-table-row{grid-template-columns:minmax(0,1.1fr) .65fr .8fr .5fr;padding:8px 5px;font-size:8px}}
+
+
+/* Navegación principal: enlaces a páginas independientes. Cuenta queda fija al extremo derecho. */
+.sidebar{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sidebar::-webkit-scrollbar{display:none}
+.nav-page-link{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 18px;white-space:nowrap;text-decoration:none;text-align:center;color:#505864;font-size:12px;font-weight:650;border-bottom:3px solid transparent;background:#fff}
+.nav-page-link:hover{background:#fff5f5;color:var(--gold)}
+.nav-page-link span{font-size:16px}
+.nav-page-quiniela{order:0}
+.nav-page-account{position:sticky;right:0;z-index:8;margin-left:auto;box-shadow:-10px 0 14px -10px #18233355;border-left:1px solid #e5e8ed}
+@media(max-width:700px){.nav-page-link{padding:9px 10px;font-size:10px;gap:6px;border-radius:6px}.nav-page-link span{font-size:13px}.nav-page-account{border-radius:6px;box-shadow:-9px 0 12px -9px #18233366}}

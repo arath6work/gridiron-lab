@@ -1,78 +1,94 @@
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
-  const button = $("#account-quiniela-open");
-  const panel = $("#account-quiniela-panel");
-  const metrics = $("#account-quiniela-metrics");
-  const history = $("#account-quiniela-history");
-  const seasonSelect = $("#account-quiniela-season");
-  const note = $("#account-quiniela-note");
-  const standalone = document.body.dataset.page === "quiniela";
-  const loginLink = $("#quiniela-login-link");
-  if (!button || !panel || !metrics || !history || !seasonSelect) return;
-  if (standalone) { button.hidden = true; panel.hidden = false; }
+  const panel = $("#account-quiniela-panel"), metrics = $("#account-quiniela-metrics");
+  const history = $("#account-quiniela-history"), seasonSelect = $("#account-quiniela-season");
+  const note = $("#account-quiniela-note"), loginLink = $("#quiniela-login-link");
+  if (!panel || !metrics || !history || !seasonSelect) return;
+  let rows = [], nflData = null, loading = false, selectedSeason = "";
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const allGames = season => nflData?.seasons?.[String(season)]?.games || [];
+  const regGames = season => allGames(season).filter(g => String(g.gameType || "REG").toUpperCase() === "REG");
+  const isFinal = game => /^FINAL(?:\b|_)/i.test(String(game.status || ""));
+  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 
-  let rows = [];
-  let nflData = null;
-  let loading = false;
-  let selectedSeason = "";
-  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const weekLabel = (row) => `${row.game_type === "POST" ? "Playoffs" : "Semana"} ${row.week}`;
-  const gamesFor = (season, type) => (nflData?.seasons?.[String(season)]?.games || []).filter(game => String(game.gameType || "REG").toUpperCase() === type);
+  function currentWeekFor(season) {
+    const games = regGames(season);
+    if (!games.length) return 0;
+    const seasonYear = Number(season), thisYear = new Date().getFullYear();
+    if (seasonYear < thisYear) return Math.max(...games.map(g => Number(g.week) || 0));
+    const today = todayISO();
+    const started = games.filter(g => String(g.gameday || "") <= today);
+    return started.length ? Math.max(...started.map(g => Number(g.week) || 0)) : 0;
+  }
 
-  function evaluate(row) {
-    const byId = new Map(gamesFor(row.season, row.game_type).map(game => [String(game.gameId || ""), game]));
-    const picks = Object.entries(row.picks || {}).filter(([, side]) => side === "away" || side === "home");
-    let evaluated = 0, correct = 0;
-    for (const [id, side] of picks) {
-      const game = byId.get(String(id));
-      if (!game || !String(game.status || "").toUpperCase().startsWith("FINAL")) continue;
+  function evaluateWeek(games, row) {
+    const picks = row?.picks && typeof row.picks === "object" ? row.picks : {};
+    let selected = 0, evaluated = 0, correct = 0;
+    for (const [gameId, side] of Object.entries(picks)) {
+      if (side !== "away" && side !== "home") continue;
+      selected++;
+      const game = games.find(g => String(g.gameId) === String(gameId));
+      if (!game || !isFinal(game)) continue;
       const away = Number(game.awayPts), home = Number(game.homePts);
       if (!Number.isFinite(away) || !Number.isFinite(home)) continue;
-      evaluated += 1;
-      if (away !== home && ((away > home && side === "away") || (home > away && side === "home"))) correct += 1;
+      evaluated++;
+      if (away !== home && ((away > home && side === "away") || (home > away && side === "home"))) correct++;
     }
-    return { selected: picks.length, evaluated, correct };
+    const finalGames = games.filter(isFinal).length;
+    const complete = games.length > 0 && finalGames === games.length;
+    return { selected, evaluated, correct, finalGames, scheduledGames: games.length, complete };
   }
 
   function render() {
-    const seasonRows = rows.filter(row => String(row.season) === String(selectedSeason));
-    const evaluatedRows = seasonRows.map(row => ({ ...row, ...evaluate(row) }));
-    const selected = evaluatedRows.reduce((sum, row) => sum + row.selected, 0);
-    const evaluated = evaluatedRows.reduce((sum, row) => sum + row.evaluated, 0);
-    const points = evaluatedRows.reduce((sum, row) => sum + row.correct, 0);
-    const activeWeeks = evaluatedRows.filter(row => row.evaluated > 0).length;
-    const savedWeeks = evaluatedRows.filter(row => row.selected > 0).length;
-    const effectiveness = evaluated ? (points / evaluated) * 100 : 0;
-    const avgPoints = activeWeeks ? points / activeWeeks : 0;
-    const avgGames = savedWeeks ? selected / savedWeeks : 0;
-
+    const season = String(selectedSeason);
+    const games = regGames(season);
+    const weekMax = currentWeekFor(season);
+    const savedByWeek = new Map(rows.filter(r => String(r.season) === season && String(r.game_type || "REG").toUpperCase() === "REG").map(r => [Number(r.week), r]));
+    const weeks = [];
+    for (let week = 1; week <= weekMax; week++) {
+      const weekGames = games.filter(g => Number(g.week) === week);
+      const row = savedByWeek.get(week) || null;
+      weeks.push({ week, ...evaluateWeek(weekGames, row) });
+    }
+    const completedWeeks = weeks.filter(w => w.complete).length;
+    const totalPoints = weeks.reduce((n,w) => n + w.correct, 0);
+    const totalEvaluatedPicks = weeks.reduce((n,w) => n + w.evaluated, 0);
+    const totalSelected = weeks.reduce((n,w) => n + w.selected, 0);
+    const totalFinalGamesInCompletedWeeks = weeks.filter(w => w.complete).reduce((n,w) => n + w.finalGames, 0);
+    const effectiveness = totalEvaluatedPicks ? totalPoints / totalEvaluatedPicks * 100 : 0;
+    const avgPoints = completedWeeks ? totalPoints / completedWeeks : 0;
+    const avgGames = completedWeeks ? totalFinalGamesInCompletedWeeks / completedWeeks : 0;
     metrics.innerHTML = `
-      <article class="account-quiniela-stat"><span>Puntos acumulados</span><strong>${points}</strong></article>
-      <article class="account-quiniela-stat"><span>Efectividad</span><strong>${evaluated ? effectiveness.toFixed(1) : "0.0"}%</strong></article>
-      <article class="account-quiniela-stat"><span>Promedio de puntos / semana</span><strong>${avgPoints.toFixed(1)}</strong></article>
-      <article class="account-quiniela-stat"><span>Promedio de partidos / semana</span><strong>${avgGames.toFixed(1)}</strong></article>
-      <p class="account-quiniela-footnote">${points} aciertos de ${evaluated} partidos finalizados · ${selected} pronósticos guardados · ${savedWeeks} semanas con quiniela</p>`;
-
-    const sorted = evaluatedRows.sort((a, b) => Number(b.week) - Number(a.week) || String(a.game_type).localeCompare(String(b.game_type)));
-    if (!sorted.length) {
-      history.innerHTML = '<p class="account-quiniela-empty">Todavía no tienes quinielas guardadas en esta temporada.</p>';
+      <article class="account-quiniela-stat"><span>Puntos acumulados</span><strong>${totalPoints}</strong></article>
+      <article class="account-quiniela-stat"><span>Efectividad</span><strong>${effectiveness.toFixed(1)}%</strong></article>
+      <article class="account-quiniela-stat"><span>Promedio de puntos / semana terminada</span><strong>${avgPoints.toFixed(1)}</strong></article>
+      <article class="account-quiniela-stat"><span>Promedio de partidos / semana terminada</span><strong>${avgGames.toFixed(1)}</strong></article>
+      <p class="account-quiniela-footnote">${totalPoints} aciertos · ${totalEvaluatedPicks} picks evaluados · ${totalSelected} picks guardados · ${completedWeeks} semanas completas</p>`;
+    if (!weekMax) {
+      history.innerHTML = '<p class="account-quiniela-empty">La temporada todavía no tiene semanas iniciadas en el calendario.</p>';
       return;
     }
-    history.innerHTML = `<div class="account-quiniela-table"><div class="account-quiniela-table-head"><span>SEMANA</span><span>PARTIDOS</span><span>ACIERTOS</span><span>PUNTOS</span></div>${sorted.map(row => `<div class="account-quiniela-table-row"><strong>${escapeHtml(weekLabel(row))}</strong><span>${row.selected}</span><span>${row.correct} / ${row.evaluated}</span><strong>${row.correct}</strong></div>`).join("")}</div>`;
+    history.innerHTML = `<div class="account-quiniela-table account-quiniela-week-table">
+      <div class="account-quiniela-table-head"><span>SEMANA</span><span>PARTIDOS NFL</span><span>TUS PICKS</span><span>ACIERTOS</span><span>PUNTOS</span></div>
+      ${weeks.map(w => `<div class="account-quiniela-table-row"><strong>Semana ${w.week}</strong><span>${w.finalGames}/${w.scheduledGames}</span><span>${w.selected}</span><span>${w.correct}/${w.evaluated}</span><strong>${w.correct}</strong></div>`).join("")}
+    </div>`;
   }
 
   async function load() {
     const auth = window.SPORTSLAB_AUTH;
     if (!auth?.user || !auth?.client) {
-      note.textContent = "Inicia sesión para consultar tu historial personal.";
+      note.textContent = "Inicia sesión desde Mi cuenta para consultar tus estadísticas.";
+      if (loginLink) loginLink.hidden = false;
+      metrics.innerHTML = '<p class="account-quiniela-empty">Inicia sesión para consultar tu registro de temporada.</p>';
+      history.innerHTML = "";
       return;
     }
     if (loading) return;
     loading = true;
-    note.textContent = "Actualizando resultados con el calendario NFL…";
+    note.textContent = "Cotejando tus picks con los marcadores finales…";
     metrics.innerHTML = '<p>Cargando tus estadísticas…</p>';
-    history.innerHTML = '<p>Recuperando historial…</p>';
+    history.innerHTML = '<p>Recuperando historial semanal…</p>';
     try {
       const [picksResult, dataResponse] = await Promise.all([
         auth.client.from("quinielas").select("season,game_type,week,picks,updated_at").eq("user_id", auth.user.id).order("season", { ascending: false }).order("week", { ascending: false }),
@@ -82,59 +98,31 @@
       if (!dataResponse.ok) throw new Error("No se pudo cargar el calendario NFL.");
       rows = picksResult.data || [];
       nflData = await dataResponse.json();
-      const seasons = [...new Set(rows.map(row => String(row.season)))].sort((a, b) => Number(b) - Number(a));
-      if (!seasons.length) {
-        seasonSelect.innerHTML = '<option value="">Sin temporadas</option>';
-        selectedSeason = "";
-        metrics.innerHTML = '<p class="account-quiniela-empty">Aún no has guardado ninguna quiniela. Guarda tus pronósticos semanales para comenzar tu registro.</p>';
-        history.innerHTML = "";
-        note.textContent = "Cada partido finalizado vale un punto posible; los empates cuentan como incorrectos.";
-        return;
-      }
+      const seasons = Object.keys(nflData.seasons || {}).sort((a,b) => Number(b)-Number(a));
+      if (!seasons.length) throw new Error("No hay temporadas disponibles en el calendario NFL.");
+      const currentYear = String(new Date().getFullYear());
+      if (!selectedSeason) selectedSeason = seasons.includes(currentYear) ? currentYear : seasons[0];
+      seasonSelect.innerHTML = seasons.map(y => `<option value="${escapeHtml(y)}">Temporada ${escapeHtml(y)}</option>`).join("");
       if (!seasons.includes(selectedSeason)) selectedSeason = seasons[0];
-      seasonSelect.innerHTML = seasons.map(season => `<option value="${escapeHtml(season)}">Temporada ${escapeHtml(season)}</option>`).join("");
       seasonSelect.value = selectedSeason;
       render();
-      note.textContent = "Los resultados se cotejan automáticamente con los marcadores finales publicados en SPORTSLAB. Los partidos pendientes no cuentan todavía.";
+      note.textContent = "Se muestran todas las semanas desde la 1 hasta la semana corriente. Las semanas sin picks guardados aparecen en cero; los partidos pendientes no se evalúan.";
+      if (loginLink) loginLink.hidden = true;
     } catch (error) {
       console.error("SPORTSLAB quiniela stats error:", error);
       metrics.innerHTML = '<p class="account-quiniela-empty">No pudimos recuperar tus estadísticas.</p>';
       history.innerHTML = "";
-      note.textContent = error.message || "Revisa que la tabla quinielas exista y permita consultar tus propios registros.";
-    } finally {
-      loading = false;
-    }
+      note.textContent = error.message || "Revisa la conexión con Supabase y el calendario NFL.";
+    } finally { loading = false; }
   }
-
-  button.addEventListener("click", async () => {
-    button.hidden = true;
-    panel.hidden = false;
-    await load();
-  });
-  if (standalone) {
-    if (window.SPORTSLAB_AUTH?.user) load();
-    else if (loginLink) loginLink.hidden = false;
-  }
-  $("#account-quiniela-back")?.addEventListener("click", () => {
-    panel.hidden = true;
-    button.hidden = false;
-  });
-  seasonSelect.addEventListener("change", () => {
-    selectedSeason = seasonSelect.value;
-    render();
-  });
+  seasonSelect.addEventListener("change", () => { selectedSeason = seasonSelect.value; render(); });
   window.addEventListener("sportslab:account-change", event => {
-    if (!event.detail?.user) {
-      panel.hidden = !standalone;
-      button.hidden = standalone;
+    if (event.detail?.user) load();
+    else {
+      rows = []; metrics.innerHTML = '<p class="account-quiniela-empty">Inicia sesión para consultar tu registro.</p>';
+      history.innerHTML = ""; note.textContent = "Inicia sesión desde Mi cuenta.";
       if (loginLink) loginLink.hidden = false;
-      rows = [];
-      metrics.innerHTML = "";
-      history.innerHTML = "";
-      note.textContent = standalone ? "Inicia sesión desde Mi cuenta para consultar tu historial." : "";
-    } else if (standalone) {
-      if (loginLink) loginLink.hidden = true;
-      load();
     }
   });
+  load();
 })();

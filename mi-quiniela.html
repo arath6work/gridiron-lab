@@ -1,30 +1,43 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f5f8"><title>Mi quiniela | SPORTSLAB</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261203-account-pages-v2"><link rel="stylesheet" href="account-pages.css?v=20261203-v2"></head>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f5f8">
+  <title>Mi quiniela | SPORTSLAB</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261203-quiniela-nav-v3"><link rel="stylesheet" href="account-pages.css?v=20261203-quiniela-stats-v3">
+</head>
 <body class="account-page-body" data-page="quiniela">
-<header class="account-page-topbar"><a class="account-page-brand" href="index.html">SPORTS<b>LAB</b></a><nav class="account-page-tabs" aria-label="Cuenta"><a href="cuenta.html">Mi cuenta</a><a href="mi-quiniela.html" aria-current="page">Mi quiniela</a></nav></header>
-<main class="account-page-main"><div class="account-page-heading"><p class="eyebrow">GRIDIRON LAB · NFL PICKS</p><h1>Mi quiniela</h1><p>Tu rendimiento, puntos y efectividad durante la temporada NFL.</p></div>
-
-  <button id="account-trigger" type="button" hidden>Mi cuenta</button>
-  <dialog class="account-dialog account-page-dialog" id="account-dialog" open aria-labelledby="account-title">
-    <div class="account-dialog-head"><div><p class="eyebrow">SPORTSLAB ACCOUNT</p><h2 id="account-title">Tu cuenta</h2></div><button class="account-close" type="button" data-close-account aria-label="Cerrar">×</button></div>
-    <p class="account-config-note" id="account-config-note" role="status" hidden>Falta conectar Supabase.</p>
-    <form class="account-form" id="auth-form" hidden>
-      <p class="account-form-intro" id="auth-intro">Entra para consultar tu cuenta SPORTSLAB.</p>
-      <label for="auth-email">Correo electrónico</label><input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
-      <label for="auth-password">Contraseña</label><input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
-      <button class="account-submit" id="auth-submit" type="submit">Iniciar sesión</button><button class="account-mode-toggle" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear cuenta</button>
-    </form>
-    <section class="account-panel" id="account-panel" hidden>
-      <p class="account-user-email" id="account-user-email"></p>
-      <div class="account-plan-row"><span class="account-plan-label">PLAN</span><span class="account-plan-badge" id="account-plan-badge">FREE</span></div>
-      <p class="account-plan-description" id="account-plan-description">Consulta pública de estadísticas.</p>
-      <form class="account-gift-form" id="account-gift-form" hidden><label for="account-gift-code">¿Tienes un código de regalo?</label><div class="account-gift-row"><input id="account-gift-code" name="gift-code" type="text" maxlength="51" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SL-..." aria-describedby="account-gift-hint" required><button class="account-gift-submit" id="account-gift-submit" type="submit">Canjear</button></div><p class="account-gift-hint" id="account-gift-hint">Introduce tu código para activar Premium en esta cuenta.</p></form>
-      <button class="account-admin-open" id="account-admin-open" type="button" hidden>Abrir administración</button>
-      <button class="account-signout" id="account-signout" type="button">Cerrar sesión</button>
+  <header class="account-page-topbar">
+    <a class="account-page-brand" href="index.html">SPORTS<b>LAB</b></a>
+    <nav class="account-page-tabs" aria-label="Navegación SPORTSLAB">
+      <a href="index.html">Inicio</a><a href="mi-quiniela.html" aria-current="page">Mi quiniela</a><a id="account-trigger" href="cuenta.html" class="account-page-account-link">Mi cuenta</a>
+    </nav>
+  </header>
+  <main class="account-page-main">
+    <div class="account-page-heading"><p class="eyebrow">GRIDIRON LAB · NFL PICKS</p><h1>Mi quiniela</h1><p>Tu rendimiento, puntos y efectividad durante la temporada NFL.</p></div>
+    <section class="account-page-content-card account-stats-only">
+      <div class="account-quiniela-panel" id="account-quiniela-panel" aria-labelledby="account-quiniela-title">
+        <div class="account-quiniela-heading"><div><p class="account-quiniela-eyebrow">TU REGISTRO DE TEMPORADA</p><h3 id="account-quiniela-title">Resumen de rendimiento</h3></div></div>
+        <label class="account-quiniela-season-label" for="account-quiniela-season">Temporada</label>
+        <select id="account-quiniela-season" class="account-quiniela-season"><option value="">Cargando…</option></select>
+        <div class="account-quiniela-metrics" id="account-quiniela-metrics"><p>Cargando tus estadísticas…</p></div>
+        <div class="account-quiniela-history-wrap"><h4>Historial semanal</h4><div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div></div>
+        <p class="account-quiniela-note" id="account-quiniela-note" role="status"></p>
+        <a class="account-page-login-link" id="quiniela-login-link" href="cuenta.html" hidden>Inicia sesión en Mi cuenta para consultar tus estadísticas →</a>
+      </div>
     </section>
-    <p class="account-feedback" id="account-feedback" role="status" aria-live="polite"></p>
-  </dialog>
-<section class="account-page-content-card"><button class="account-quiniela-open" id="account-quiniela-open" type="button" hidden>Ver mi quiniela</button><section class="account-quiniela-panel" id="account-quiniela-panel" aria-labelledby="account-quiniela-title"><div class="account-quiniela-heading"><div><p class="account-quiniela-eyebrow">TU REGISTRO DE TEMPORADA</p><h3 id="account-quiniela-title">Resumen de rendimiento</h3></div></div><label class="account-quiniela-season-label" for="account-quiniela-season">Temporada</label><select id="account-quiniela-season" class="account-quiniela-season"><option value="">Cargando…</option></select><div class="account-quiniela-metrics" id="account-quiniela-metrics"><p>Cargando tus estadísticas…</p></div><div class="account-quiniela-history-wrap"><h4>Historial semanal</h4><div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div></div><p class="account-quiniela-note" id="account-quiniela-note" role="status"></p><a class="account-page-login-link" id="quiniela-login-link" href="cuenta.html" hidden>Inicia sesión en Mi cuenta para consultar tus estadísticas →</a></section></section>
-<p class="account-page-footer">Cada partido finalizado vale un punto posible. Los empates cuentan como pronóstico incorrecto.</p></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261130-admin-v3"></script><script src="auth.js?v=20261203-account-pages-v2"></script><script src="quiniela-stats.js?v=20261203-standalone-v2"></script>
+    <p class="account-page-footer">El promedio de partidos considera semanas completas. Cada acierto suma un punto; los empates son incorrectos.</p>
+  </main>
+  <!-- Runtime de autenticación compartida: oculto aquí; el acceso y los datos de cuenta viven en cuenta.html. -->
+  <div class="account-auth-runtime" hidden aria-hidden="true">
+    <dialog id="account-dialog" open><button id="account-trigger-runtime" type="button" hidden></button>
+      <p id="account-config-note" hidden></p>
+      <form id="auth-form" hidden><p id="auth-intro"></p><input id="auth-email" type="email"><input id="auth-password" type="password"><button id="auth-submit" type="submit"></button><button id="auth-mode-toggle" type="button"></button></form>
+      <section id="account-panel" hidden><p id="account-user-email"></p><span id="account-plan-badge"></span><p id="account-plan-description"></p><form id="account-gift-form" hidden><input id="account-gift-code"><button id="account-gift-submit" type="submit"></button></form><button id="account-admin-open" type="button"></button><button id="account-signout" type="button"></button></section>
+      <p id="account-feedback"></p>
+    </dialog>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=20261130-admin-v3"></script>
+  <script src="auth.js?v=20261203-quiniela-nav-v3"></script>
+  <script src="quiniela-stats.js?v=20261203-weekly-stats-v3"></script>
 </body></html>
