@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f5f8"><title>Mi cuenta | SPORTSLAB</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261203-account-pages-v2"><link rel="stylesheet" href="account-pages.css?v=20261203-v2"></head>
+<body class="account-page-body">
+<header class="account-page-topbar"><a class="account-page-brand" href="index.html">SPORTS<b>LAB</b></a><nav class="account-page-tabs" aria-label="Cuenta"><a href="cuenta.html" aria-current="page">Mi cuenta</a><a href="mi-quiniela.html">Mi quiniela</a></nav></header>
+<main class="account-page-main"><div class="account-page-heading"><p class="eyebrow">SPORTSLAB ACCOUNT</p><h1>Mi cuenta</h1><p>Administra tu acceso, consulta tu plan y gestiona tu cuenta SPORTSLAB.</p></div>
+
+  <button id="account-trigger" type="button" hidden>Mi cuenta</button>
+  <dialog class="account-dialog account-page-dialog" id="account-dialog" open aria-labelledby="account-title">
+    <div class="account-dialog-head"><div><p class="eyebrow">SPORTSLAB ACCOUNT</p><h2 id="account-title">Tu cuenta</h2></div><button class="account-close" type="button" data-close-account aria-label="Cerrar">×</button></div>
+    <p class="account-config-note" id="account-config-note" role="status" hidden>Falta conectar Supabase.</p>
+    <form class="account-form" id="auth-form" hidden>
+      <p class="account-form-intro" id="auth-intro">Entra para consultar tu cuenta SPORTSLAB.</p>
+      <label for="auth-email">Correo electrónico</label><input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
+      <label for="auth-password">Contraseña</label><input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
+      <button class="account-submit" id="auth-submit" type="submit">Iniciar sesión</button><button class="account-mode-toggle" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear cuenta</button>
+    </form>
+    <section class="account-panel" id="account-panel" hidden>
+      <p class="account-user-email" id="account-user-email"></p>
+      <div class="account-plan-row"><span class="account-plan-label">PLAN</span><span class="account-plan-badge" id="account-plan-badge">FREE</span></div>
+      <p class="account-plan-description" id="account-plan-description">Consulta pública de estadísticas.</p>
+      <form class="account-gift-form" id="account-gift-form" hidden><label for="account-gift-code">¿Tienes un código de regalo?</label><div class="account-gift-row"><input id="account-gift-code" name="gift-code" type="text" maxlength="51" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SL-..." aria-describedby="account-gift-hint" required><button class="account-gift-submit" id="account-gift-submit" type="submit">Canjear</button></div><p class="account-gift-hint" id="account-gift-hint">Introduce tu código para activar Premium en esta cuenta.</p></form>
+      <button class="account-admin-open" id="account-admin-open" type="button" hidden>Abrir administración</button>
+      <button class="account-signout" id="account-signout" type="button">Cerrar sesión</button>
+    </section>
+    <p class="account-feedback" id="account-feedback" role="status" aria-live="polite"></p>
+  </dialog>
+<p class="account-page-footer">SPORTSLAB · Gridiron Lab</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261130-admin-v3"></script><script src="auth.js?v=20261203-account-pages-v2"></script>
+</body></html>

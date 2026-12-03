@@ -162,7 +162,7 @@
     else dialog.removeAttribute("open");
   };
 
-  trigger.addEventListener("click", openDialog);
+  if (trigger.tagName !== "A") trigger.addEventListener("click", openDialog);
   dialog.querySelectorAll("[data-close-account]").forEach((button) => {
     button.addEventListener("click", closeDialog);
   });
@@ -284,6 +284,7 @@
     closeDialog();
     const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
     if (menuItem) menuItem.click();
+    else window.location.href = "index.html?view=administracion";
   });
 
     $("#account-signout").addEventListener("click", async () => {

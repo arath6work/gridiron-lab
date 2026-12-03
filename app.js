@@ -1419,6 +1419,9 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  const meta=views[btn.dataset.view]; if(meta){$('#page-title').textContent=meta[0];$('#page-subtitle').textContent=meta[1];}
 }));
 document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector(`[data-view="${btn.dataset.go}"]`)?.click()));
+// Permite abrir Administración al regresar desde la página independiente Mi cuenta.
+const requestedInitialView = new URLSearchParams(location.search).get('view');
+if (requestedInitialView) document.querySelector(`.nav-item[data-view="${requestedInitialView}"]`)?.click();
 ['game-search','week-filter'].forEach(id=>$('#'+id)?.addEventListener('input',renderGames));
 $('#offense-search')?.addEventListener('input',renderOffense);
 $('#defense-search')?.addEventListener('input',renderDefense);

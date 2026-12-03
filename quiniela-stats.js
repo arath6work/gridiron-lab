@@ -7,7 +7,10 @@
   const history = $("#account-quiniela-history");
   const seasonSelect = $("#account-quiniela-season");
   const note = $("#account-quiniela-note");
+  const standalone = document.body.dataset.page === "quiniela";
+  const loginLink = $("#quiniela-login-link");
   if (!button || !panel || !metrics || !history || !seasonSelect) return;
+  if (standalone) { button.hidden = true; panel.hidden = false; }
 
   let rows = [];
   let nflData = null;
@@ -108,6 +111,10 @@
     panel.hidden = false;
     await load();
   });
+  if (standalone) {
+    if (window.SPORTSLAB_AUTH?.user) load();
+    else if (loginLink) loginLink.hidden = false;
+  }
   $("#account-quiniela-back")?.addEventListener("click", () => {
     panel.hidden = true;
     button.hidden = false;
@@ -118,12 +125,16 @@
   });
   window.addEventListener("sportslab:account-change", event => {
     if (!event.detail?.user) {
-      panel.hidden = true;
-      button.hidden = false;
+      panel.hidden = !standalone;
+      button.hidden = standalone;
+      if (loginLink) loginLink.hidden = false;
       rows = [];
       metrics.innerHTML = "";
       history.innerHTML = "";
-      note.textContent = "";
+      note.textContent = standalone ? "Inicia sesión desde Mi cuenta para consultar tu historial." : "";
+    } else if (standalone) {
+      if (loginLink) loginLink.hidden = true;
+      load();
     }
   });
 })();
