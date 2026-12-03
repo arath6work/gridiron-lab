@@ -401,3 +401,25 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
     font-size: 9px;
   }
 }
+
+/* MÓVIL — alinear equipos locales igual que escritorio */
+@media (max-width: 700px) {
+  .q-list-team.q-home {
+    justify-content: flex-end !important;
+    text-align: right !important;
+  }
+
+  .q-list-team.q-home .q-team-mobile,
+  .q-list-team.q-home .q-team-full {
+    order: 1 !important;
+    text-align: right;
+  }
+
+  .q-list-team.q-home .q-team-logo {
+    order: 2 !important;
+  }
+
+  .q-list-team.q-home .q-check {
+    order: 3 !important;
+  }
+}
