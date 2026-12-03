@@ -423,3 +423,101 @@
     font-size: 14px !important;
   }
 }
+
+
+/* MOBILE WIDTH CONTAINMENT — pass 1: no horizontal page/table scrolling */
+@media (max-width: 700px) {
+  .main.comparator-active {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  #view-comparador,
+  #view-comparador * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  #view-comparador,
+  #view-comparador .cmp-shell,
+  #view-comparador .cmp-panel,
+  #view-comparador .cmp-table-wrap {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #view-comparador {
+    overflow-x: clip;
+  }
+
+  /* All comparison tables fit the viewport; labels may wrap instead of widening it. */
+  #view-comparador .cmp-table-wrap {
+    overflow: hidden;
+  }
+
+  #view-comparador .cmp-table,
+  #view-comparador .cmp-history-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    table-layout: fixed;
+    white-space: normal;
+  }
+
+  #view-comparador .cmp-table th,
+  #view-comparador .cmp-table td {
+    padding: 8px 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  #view-comparador .cmp-table th {
+    font-size: 8px;
+    letter-spacing: .2px;
+  }
+
+  #view-comparador .cmp-table td {
+    font-size: 9px;
+  }
+
+  #view-comparador .cmp-history-table th:nth-child(1),
+  #view-comparador .cmp-history-table td:nth-child(1) { width: 12%; }
+  #view-comparador .cmp-history-table th:nth-child(2),
+  #view-comparador .cmp-history-table td:nth-child(2) { width: 10%; }
+  #view-comparador .cmp-history-table th:nth-child(3),
+  #view-comparador .cmp-history-table td:nth-child(3) { width: 34%; }
+  #view-comparador .cmp-history-table th:nth-child(4),
+  #view-comparador .cmp-history-table td:nth-child(4) { width: 24%; }
+  #view-comparador .cmp-history-table th:nth-child(5),
+  #view-comparador .cmp-history-table td:nth-child(5) { width: 20%; }
+
+  #view-comparador .cmp-h2h-match {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #view-comparador .cmp-h2h-match .cmp-logo {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    flex: 0 0 16px;
+  }
+
+  #view-comparador .cmp-opponent {
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  #view-comparador .cmp-table-wrap::after {
+    content: none !important;
+    display: none !important;
+  }
+}
