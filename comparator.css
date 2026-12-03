@@ -372,3 +372,54 @@
   .cmp-kpis b{font-size:11px}
   .cmp-week-card-head strong{overflow-wrap:anywhere}
 }
+/* FIX DEFINITIVO — selectores del comparador en móvil */
+@media (max-width: 700px) {
+  #view-comparador .cmp-pickers {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "team-a"
+      "versus"
+      "team-b" !important;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+
+  #view-comparador .cmp-picker.cmp-a {
+    grid-area: team-a !important;
+  }
+
+  #view-comparador .cmp-picker.cmp-b {
+    grid-area: team-b !important;
+  }
+
+  #view-comparador .cmp-vs {
+    grid-area: versus !important;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #view-comparador .cmp-picker-input {
+    display: flex;
+    width: 100%;
+    gap: 9px;
+  }
+
+  #view-comparador .cmp-picker-input > span {
+    display: grid !important;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+
+  #view-comparador .cmp-picker select {
+    display: block;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 10px 34px 10px 12px !important;
+    font-size: 14px !important;
+  }
+}
