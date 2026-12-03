@@ -6,7 +6,7 @@
   const type = (params.get("type") || "REG").toUpperCase();
   const week = Number(params.get("week"));
   const config = window.SPORTSLAB_CONFIG || {};
-  const state = { games: [], picks: {}, user: null, client: null, busy: false };
+  const state = { games: [], picks: {}, user: null, client: null, busy: false, nflData: null };
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const logo = (abbr) => {
     const code = ({WAS:"wsh"}[String(abbr||"").toUpperCase()] || String(abbr||"").toLowerCase());
@@ -24,10 +24,13 @@
     root.innerHTML=state.games.map((g,i)=>{
       const key=gameKey(g), pick=state.picks[key]||"";
       const away=escapeHtml(g.awayName||g.away), home=escapeHtml(g.homeName||g.home);
-      const awayCode=escapeHtml(g.away), homeCode=escapeHtml(g.home);
       const date=g.gameday?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short"}).format(new Date(g.gameday+"T12:00:00")):"";
-      const option=(side,code,name,abbr,fullName)=>'<label class="q-list-team '+(pick===side?"selected":"")+' q-'+side+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="'+side+'" data-key="'+escapeHtml(key)+'" '+(pick===side?"checked":"")+'><span class="q-check" aria-hidden="true">✓</span>'+logo(abbr)+'<span class="q-team-full">'+name+'</span><span class="q-team-mobile">'+escapeHtml(abbr)+'</span></label>';
-      return '<article class="q-game-row"><span class="q-game-index">'+String(i+1).padStart(2,"0")+'</span>'+option("away",awayCode,away,g.away,away)+'<span class="q-at">@</span>'+option("home",homeCode,home,g.home,home)+'<span class="q-game-date">'+escapeHtml(date)+'</span></article>';
+      const option=(side,name,abbr)=>'<label class="q-list-team '+(pick===side?"selected":"")+' q-'+side+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="'+side+'" data-key="'+escapeHtml(key)+'" '+(pick===side?"checked":"")+'><span class="q-check" aria-hidden="true">✓</span>'+logo(abbr)+'<span class="q-team-full">'+name+'</span><span class="q-team-mobile">'+escapeHtml(abbr)+'</span></label>';
+      const final=String(g.status||"").toUpperCase().startsWith("FINAL")&&Number.isFinite(Number(g.awayPts))&&Number.isFinite(Number(g.homePts));
+      const winner=final?(Number(g.awayPts)>Number(g.homePts)?"away":Number(g.homePts)>Number(g.awayPts)?"home":"tie"):"";
+      const correct=final&&winner!=="tie"&&pick===winner;
+      const result=correct?'<span class="q-result-check" role="img" aria-label="Pronóstico acertado">✓</span>':'<span class="q-result-empty" aria-hidden="true"></span>';
+      return '<article class="q-game-row"><span class="q-game-index">'+String(i+1).padStart(2,"0")+'</span>'+option("away",away,g.away)+'<span class="q-at">@</span>'+option("home",home,g.home)+'<span class="q-game-date">'+escapeHtml(date)+'</span><span class="q-game-result">'+result+'</span></article>';
     }).join("");
     updateProgress();
   };
@@ -95,8 +98,8 @@
       const response=await fetch("data/nfl.json?cache="+Date.now(),{cache:"no-store"});
       if(!response.ok)throw new Error("No se pudo cargar el calendario.");
       const data=await response.json(), seasonData=data.seasons?.[season];
-      const scope=seasonData?.types?.[type]||(type==="REG"?seasonData:null);
-      state.games=(scope?.games||[]).filter(g=>Number(g.week)===week).sort((a,b)=>String(a.gameday||"").localeCompare(String(b.gameday||""))||String(a.away).localeCompare(String(b.away)));
+      state.nflData=data;
+      state.games=(seasonData?.games||[]).filter(g=>Number(g.week)===week&&String(g.gameType||"REG").toUpperCase()===type).sort((a,b)=>String(a.gameday||"").localeCompare(String(b.gameday||""))||String(a.away).localeCompare(String(b.away)));
       render();
     }catch(error){$("#q-games").innerHTML='<div class="q-empty">No pudimos cargar los partidos. Intenta recargar la página.</div>';}
   };

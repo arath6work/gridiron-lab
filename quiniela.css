@@ -423,3 +423,16 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
     order: 3 !important;
   }
 }
+
+
+/* Columna de evaluación: solo muestra palomita en picks correctos. */
+.q-game-row{grid-template-columns:34px minmax(0,1fr) 34px minmax(0,1fr) 34px}
+.q-game-result{display:flex;align-items:center;justify-content:center;border-left:1px solid #edf0f4}
+.q-result-check{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e7f6ed;color:#16834a;font-size:13px;font-weight:1000}
+.q-result-empty{display:block;width:20px;height:20px}
+@media(max-width:700px){.q-game-row{grid-template-columns:22px minmax(0,1fr) 16px minmax(0,1fr) 22px}.q-game-result{border-left:0}.q-result-check,.q-result-empty{width:17px;height:17px}.q-result-check{font-size:11px}}
+@media print{.q-game-row{grid-template-columns:24px minmax(0,1fr) 20px minmax(0,1fr) 24px}}
+
+/* La palomita también permanece visible en la vista de captura. */
+.q-capture-mode .q-game-row{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 28px}
+@media(max-width:700px){.q-capture-mode .q-game-row{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 22px}}

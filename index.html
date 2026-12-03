@@ -9,9 +9,9 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="SPORTSLAB: análisis, estadísticas y tendencias de NFL en Gridiron Lab.">
   <title>SPORTSLAB | Gridiron Lab — NFL Analytics</title>
-  <link rel="stylesheet" href="styles.css?v=20261201-admin-navigation-v1">
-  <link rel="stylesheet" href="comparator.css?v=20261203-mobile-fit-v1">
-  <link rel="stylesheet" href="quiniela.css?v=20261202-v2">
+  <link rel="stylesheet" href="styles.css?v=20261203-quiniela-profile-v1">
+  <link rel="stylesheet" href="comparator.css?v=20261202-mobile-overflow-fix-v3">
+  <link rel="stylesheet" href="quiniela.css?v=20261203-results-v1">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -260,6 +260,21 @@
         <p class="account-gift-hint" id="account-gift-hint">Introduce tu código para activar Premium en esta cuenta.</p>
       </form>
       <button class="account-admin-open" id="account-admin-open" type="button" hidden>Abrir administración</button>
+      <button class="account-quiniela-open" id="account-quiniela-open" type="button">Mi quiniela</button>
+      <section class="account-quiniela-panel" id="account-quiniela-panel" hidden aria-labelledby="account-quiniela-title">
+        <div class="account-quiniela-heading">
+          <div><p class="account-quiniela-eyebrow">GRIDIRON LAB · NFL PICKS</p><h3 id="account-quiniela-title">Mi quiniela</h3></div>
+          <button class="account-quiniela-back" id="account-quiniela-back" type="button">Volver</button>
+        </div>
+        <label class="account-quiniela-season-label" for="account-quiniela-season">Temporada</label>
+        <select id="account-quiniela-season" class="account-quiniela-season"><option value="">Cargando…</option></select>
+        <div class="account-quiniela-metrics" id="account-quiniela-metrics"><p>Cargando tus estadísticas…</p></div>
+        <div class="account-quiniela-history-wrap">
+          <h4>Historial semanal</h4>
+          <div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div>
+        </div>
+        <p class="account-quiniela-note" id="account-quiniela-note" role="status"></p>
+      </section>
       <button class="account-signout" id="account-signout" type="button">Cerrar sesión</button>
     </section>
 
@@ -298,6 +313,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261130-admin-v3"></script>
   <script src="auth.js?v=20261201-gift-redemption-v1"></script>
+  <script src="quiniela-stats.js?v=20261203-v1"></script>
   <script src="app.js?v=20261202-quiniela-link-v1"></script>
   <script src="comparator.js?v=20261202-selector-sync-fix-v2"></script>
   <script src="admin.js?v=20261201-entitlement-controls-v1"></script>
