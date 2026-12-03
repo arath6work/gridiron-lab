@@ -44,3 +44,32 @@
 .account-quiniela-week-table .account-quiniela-table-head span:not(:first-child),.account-quiniela-week-table .account-quiniela-table-row span,.account-quiniela-week-table .account-quiniela-table-row strong:last-child{text-align:center}
 .account-auth-runtime{display:none!important}
 @media(max-width:600px){.account-page-tabs{max-width:72vw}.account-page-tabs a{padding:0 9px;font-size:10px}.account-stats-only{padding:15px}.account-quiniela-week-table .account-quiniela-table-head,.account-quiniela-week-table .account-quiniela-table-row{grid-template-columns:minmax(65px,1fr) repeat(4,minmax(42px,.7fr));gap:3px;padding:9px 5px;font-size:9px}.account-quiniela-week-table .account-quiniela-table-head{font-size:8px;letter-spacing:0}}
+
+
+/* Navegación interna de Cuenta/Quiniela: Inicio > Mi cuenta > Mi quiniela,
+   sin separadores, sombras ni elementos pegajosos. */
+.account-page-tabs {
+  gap: 0 !important;
+  max-width: 70vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.account-page-tabs::-webkit-scrollbar { display: none; }
+.account-page-tabs a {
+  position: static !important;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border-left: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+.account-page-tabs a:hover { background: transparent; color: #17243a; }
+.account-page-tabs a[aria-current="page"] {
+  background: transparent;
+  border-bottom-color: #d7192d;
+}
+@media (max-width: 600px) {
+  .account-page-tabs { max-width: 74vw; }
+}
