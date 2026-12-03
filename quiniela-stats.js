@@ -44,6 +44,8 @@
     const season = String(selectedSeason);
     const games = regGames(season);
     const weekMax = currentWeekFor(season);
+    const currentLink = $("#account-quiniela-current-link");
+    if (currentLink) currentLink.href = `quiniela.html?season=${encodeURIComponent(season)}&type=REG&week=${weekMax || 1}`;
     const savedByWeek = new Map(rows.filter(r => String(r.season) === season && String(r.game_type || "REG").toUpperCase() === "REG").map(r => [Number(r.week), r]));
     const weeks = [];
     for (let week = 1; week <= weekMax; week++) {
@@ -58,8 +60,6 @@
     const completedWeekPoints = weeks.filter(w => w.complete).reduce((n,w) => n + w.correct, 0);
     const totalFinalGamesInCompletedWeeks = weeks.filter(w => w.complete).reduce((n,w) => n + w.finalGames, 0);
     const effectiveness = totalEvaluatedPicks ? totalPoints / totalEvaluatedPicks * 100 : 0;
-    // Los promedios solo consideran semanas completamente finalizadas.
-    // Las semanas completas sin picks aportan cero puntos y todos sus partidos al promedio de partidos.
     const avgPoints = completedWeeks ? completedWeekPoints / completedWeeks : 0;
     const avgGames = completedWeeks ? totalFinalGamesInCompletedWeeks / completedWeeks : 0;
     metrics.innerHTML = `
@@ -74,7 +74,7 @@
     }
     history.innerHTML = `<div class="account-quiniela-table account-quiniela-week-table">
       <div class="account-quiniela-table-head"><span>SEMANA</span><span>PARTIDOS NFL</span><span>TUS PICKS</span><span>ACIERTOS</span><span>PUNTOS</span></div>
-      ${weeks.map(w => `<div class="account-quiniela-table-row"><strong>Semana ${w.week}</strong><span>${w.finalGames}/${w.scheduledGames}</span><span>${w.selected}</span><span>${w.correct}/${w.evaluated}</span><strong>${w.correct}</strong></div>`).join("")}
+      ${weeks.map(w => `<a class="account-quiniela-table-row account-quiniela-week-link" href="quiniela.html?season=${encodeURIComponent(season)}&type=REG&week=${w.week}" aria-label="Ver picks de la semana ${w.week}"><strong>Semana ${w.week}</strong><span>${w.finalGames}/${w.scheduledGames}</span><span>${w.selected}</span><span>${w.correct}/${w.evaluated}</span><strong>${w.correct}</strong></a>`).join("")}
     </div>`;
   }
 

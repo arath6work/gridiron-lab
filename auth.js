@@ -128,6 +128,19 @@
     }
     setAdminEntry(isAdmin);
     publishAuthState();
+
+    const openAdminRequested = new URLSearchParams(window.location.search).get("openAdmin") === "1";
+    if (openAdminRequested) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("openAdmin");
+      window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      if (isAdmin) {
+        const adminButton = document.querySelector('.nav-item[data-view="administracion"]');
+        if (adminButton) window.setTimeout(() => adminButton.click(), 0);
+      } else {
+        setFeedback("Esta cuenta no tiene permisos de administración.", "error");
+      }
+    }
   };
 
   const refreshAccount = async (user) => {
@@ -281,10 +294,7 @@
       setFeedback("Esta cuenta no tiene permisos de administración.", "error");
       return;
     }
-    closeDialog();
-    const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
-    if (menuItem) menuItem.click();
-    else window.location.href = "index.html?view=administracion";
+    window.location.href = "index.html?openAdmin=1";
   });
 
     $("#account-signout").addEventListener("click", async () => {

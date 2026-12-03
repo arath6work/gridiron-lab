@@ -20,7 +20,13 @@
         <label class="account-quiniela-season-label" for="account-quiniela-season">Temporada</label>
         <select id="account-quiniela-season" class="account-quiniela-season"><option value="">Cargando…</option></select>
         <div class="account-quiniela-metrics" id="account-quiniela-metrics"><p>Cargando tus estadísticas…</p></div>
-        <div class="account-quiniela-history-wrap"><h4>Historial semanal</h4><div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div></div>
+        <div class="account-quiniela-history-wrap">
+          <div class="account-quiniela-history-heading">
+            <h4>Historial semanal</h4>
+            <a id="account-quiniela-current-link" class="account-quiniela-fill-link" href="quiniela.html">Ir a llenar quiniela <span aria-hidden="true">→</span></a>
+          </div>
+          <div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div>
+        </div>
         <p class="account-quiniela-note" id="account-quiniela-note" role="status"></p>
         <a class="account-page-login-link" id="quiniela-login-link" href="cuenta.html" hidden>Inicia sesión en Mi cuenta para consultar tus estadísticas →</a>
       </div>
@@ -38,6 +44,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261130-admin-v3"></script>
-  <script src="auth.js?v=20261203-quiniela-nav-v3"></script>
-  <script src="quiniela-stats.js?v=20261203-weekly-stats-v3"></script>
+  <script src="auth.js?v=20261203-admin-redirect-v1"></script>
+  <script src="quiniela-stats.js?v=20261203-weekly-stats-v4"></script>
 </body></html>
