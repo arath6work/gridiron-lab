@@ -55,9 +55,12 @@
     const totalPoints = weeks.reduce((n,w) => n + w.correct, 0);
     const totalEvaluatedPicks = weeks.reduce((n,w) => n + w.evaluated, 0);
     const totalSelected = weeks.reduce((n,w) => n + w.selected, 0);
+    const completedWeekPoints = weeks.filter(w => w.complete).reduce((n,w) => n + w.correct, 0);
     const totalFinalGamesInCompletedWeeks = weeks.filter(w => w.complete).reduce((n,w) => n + w.finalGames, 0);
     const effectiveness = totalEvaluatedPicks ? totalPoints / totalEvaluatedPicks * 100 : 0;
-    const avgPoints = completedWeeks ? totalPoints / completedWeeks : 0;
+    // Los promedios solo consideran semanas completamente finalizadas.
+    // Las semanas completas sin picks aportan cero puntos y todos sus partidos al promedio de partidos.
+    const avgPoints = completedWeeks ? completedWeekPoints / completedWeeks : 0;
     const avgGames = completedWeeks ? totalFinalGamesInCompletedWeeks / completedWeeks : 0;
     metrics.innerHTML = `
       <article class="account-quiniela-stat"><span>Puntos acumulados</span><strong>${totalPoints}</strong></article>
