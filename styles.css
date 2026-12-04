@@ -710,3 +710,34 @@ td.sorted-column {
 }
 .auth-confirm-wrap[hidden] { display:none !important; }
 .auth-field-hint { margin:-5px 0 2px; color:#758198; font-size:10px; line-height:1.45; }
+
+
+/* Navegación principal: Mi cuenta independiente y fijada al extremo derecho. */
+@media (min-width: 761px) {
+  .shell > .sidebar {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+.shell > .sidebar > .nav-page-account {
+  margin-left: auto;
+  flex: 0 0 auto;
+  position: sticky;
+  right: 0;
+  z-index: 6;
+  background: #fff;
+  border-left: 1px solid #e1e6ee;
+  box-shadow: -8px 0 12px -12px #17243a66;
+}
+.shell > .sidebar > .nav-page-account:hover {
+  background: #f8fafc;
+}
+@media (max-width: 760px) {
+  .shell > .sidebar > .nav-page-account {
+    margin-left: auto;
+    position: sticky;
+    right: 0;
+    flex: 0 0 auto;
+  }
+}

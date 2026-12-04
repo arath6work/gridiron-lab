@@ -31,17 +31,70 @@
 @media(max-width:600px){.account-page-topbar{height:58px;padding:0 12px;gap:8px}.account-page-brand{font-size:13px}.account-page-tabs{gap:0}.account-page-tabs a{padding:0 10px;font-size:10px}.account-page-main{width:calc(100% - 22px);margin:22px auto 36px}.account-page-dialog[open],.account-page-content-card{padding:15px}.account-page-content-card .account-quiniela-stat strong{font-size:22px}.account-page-content-card .account-quiniela-table-head,.account-page-content-card .account-quiniela-table-row{grid-template-columns:minmax(0,1.1fr) .55fr .8fr .45fr;gap:3px;padding:9px 5px;font-size:9px}}
 
 
-/* Registro e inicio de sesión: variación visual por modo */
+/* Navegación consistente entre Inicio, Mi cuenta y Mi quiniela. */
+.account-page-tabs{min-width:0;max-width:70vw;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.account-page-tabs::-webkit-scrollbar{display:none}
+.account-page-tabs a{flex:0 0 auto;white-space:nowrap}
+.account-page-tabs .account-page-account-link{position:sticky;right:0;z-index:3;background:#fff;box-shadow:-9px 0 12px -10px #17243a66}
+.account-page-tabs a[aria-current="page"]{background:#fff}
+.account-stats-only{padding:24px}
+.account-stats-only .account-quiniela-panel{margin:0;padding:0;border:0;background:transparent}
+.account-stats-only .account-quiniela-heading h3{font-size:25px}
+.account-quiniela-week-table .account-quiniela-table-head,.account-quiniela-week-table .account-quiniela-table-row{grid-template-columns:minmax(90px,1.1fr) repeat(4,minmax(65px,.8fr));gap:8px}
+.account-quiniela-week-table .account-quiniela-table-head span:not(:first-child),.account-quiniela-week-table .account-quiniela-table-row span,.account-quiniela-week-table .account-quiniela-table-row strong:last-child{text-align:center}
+.account-auth-runtime{display:none!important}
+@media(max-width:600px){.account-page-tabs{max-width:72vw}.account-page-tabs a{padding:0 9px;font-size:10px}.account-stats-only{padding:15px}.account-quiniela-week-table .account-quiniela-table-head,.account-quiniela-week-table .account-quiniela-table-row{grid-template-columns:minmax(65px,1fr) repeat(4,minmax(42px,.7fr));gap:3px;padding:9px 5px;font-size:9px}.account-quiniela-week-table .account-quiniela-table-head{font-size:8px;letter-spacing:0}}
+
+
+/* Navegación interna de Cuenta/Quiniela: Inicio > Mi cuenta > Mi quiniela,
+   sin separadores, sombras ni elementos pegajosos. */
+.account-page-tabs {
+  gap: 0 !important;
+  max-width: 70vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.account-page-tabs::-webkit-scrollbar { display: none; }
+.account-page-tabs a {
+  position: static !important;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border-left: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+.account-page-tabs a:hover { background: transparent; color: #17243a; }
+.account-page-tabs a[aria-current="page"] {
+  background: transparent;
+  border-bottom-color: #d7192d;
+}
+@media (max-width: 600px) {
+  .account-page-tabs { max-width: 74vw; }
+}
+
+
+/* Registro e inicio de sesión: visualmente diferenciados */
 .auth-mode-banner {
   padding:13px 14px; margin:0 0 5px; border:1px solid #dce5f3;
   border-left:4px solid #214fae; border-radius:10px; background:#f3f7ff;
 }
-.auth-mode-tag { display:inline-flex; padding:5px 8px; border-radius:5px; background:#e3ebff; color:#214fae; font-size:9px; font-weight:900; letter-spacing:1px; }
-#auth-form[data-mode="signup"] .auth-mode-banner { border-color:#f0d8dc; border-left-color:#d7192d; background:#fff5f6; }
+.auth-mode-tag {
+  display:inline-flex; align-items:center; padding:5px 8px; border-radius:5px;
+  background:#e3ebff; color:#214fae; font-size:9px; font-weight:900; letter-spacing:1px;
+}
+#auth-form[data-mode="signup"] .auth-mode-banner {
+  border-color:#f0d8dc; border-left-color:#d7192d; background:#fff5f6;
+}
 #auth-form[data-mode="signup"] .auth-mode-tag { background:#ffe3e7; color:#b8172b; }
 #auth-form[data-mode="signup"] .account-submit { background:#c91d32; }
 .auth-password-wrap { position:relative; display:flex; align-items:center; }
 .auth-password-wrap input { padding-right:76px; }
-.auth-password-toggle { position:absolute; right:7px; top:50%; transform:translateY(-50%); padding:6px 8px; border:0; border-radius:6px; background:#eef2f7; color:#34445e; font-size:10px; font-weight:800; cursor:pointer; }
+.auth-password-toggle {
+  position:absolute; right:7px; top:50%; transform:translateY(-50%); padding:6px 8px;
+  border:0; border-radius:6px; background:#eef2f7; color:#34445e;
+  font-size:10px; font-weight:800; cursor:pointer;
+}
 .auth-confirm-wrap[hidden] { display:none !important; }
 .auth-field-hint { margin:-5px 0 2px; color:#758198; font-size:10px; line-height:1.45; }
