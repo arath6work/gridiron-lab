@@ -86,9 +86,7 @@ const views = {
   nav.type='button';
   nav.dataset.view='comparador';
   nav.innerHTML='<span>⇄</span> Comparador de equipos';
-  const accountLink=sidebar.querySelector('.nav-page-account');
-  if(accountLink) sidebar.insertBefore(nav,accountLink);
-  else sidebar.appendChild(nav);
+  sidebar.appendChild(nav);
  }
  if(main&&!document.getElementById('view-comparador')){
   const view=document.createElement('section');
@@ -1420,6 +1418,38 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+btn.dataset.view));
  const meta=views[btn.dataset.view]; if(meta){$('#page-title').textContent=meta[0];$('#page-subtitle').textContent=meta[1];}
 }));
+
+// Apertura directa y autorizada del panel administrativo.
+// No depende del botón de navegación, que permanece oculto en la interfaz normal.
+window.SPORTSLAB_OPEN_ADMIN = function(){
+ const access = window.SPORTSLAB_AUTH?.access;
+ if(!access || access.isAdmin !== true) return false;
+ const adminView = document.getElementById('view-administracion');
+ if(!adminView) return false;
+
+ sessionStorage.setItem(ACTIVE_VIEW_KEY, 'administracion');
+ const adminButton = document.querySelector('.nav-item[data-view="administracion"]');
+ document.querySelectorAll('.nav-item').forEach(button=>{
+  button.classList.toggle('active', button === adminButton);
+ });
+ syncOverviewHeaderControls('administracion');
+ syncAdminNavigation('administracion');
+ document.querySelector('.page-heading')?.classList.add('admin-no-filters');
+ document.querySelectorAll('.view').forEach(view=>{
+  view.classList.toggle('active', view === adminView);
+ });
+ const meta = views.administracion;
+ if(meta){
+  const title = document.getElementById('page-title');
+  const subtitle = document.getElementById('page-subtitle');
+  if(title) title.textContent = meta[0];
+  if(subtitle) subtitle.textContent = meta[1];
+ }
+ // Solicita la carga del panel una vez que admin.js haya inicializado su API.
+ if(window.SPORTSLAB_ADMIN?.refresh) window.SPORTSLAB_ADMIN.refresh();
+ return true;
+};
+
 document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector(`[data-view="${btn.dataset.go}"]`)?.click()));
 ['game-search','week-filter'].forEach(id=>$('#'+id)?.addEventListener('input',renderGames));
 $('#offense-search')?.addEventListener('input',renderOffense);

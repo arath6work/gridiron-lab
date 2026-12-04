@@ -135,15 +135,15 @@
       cleanUrl.searchParams.delete("openAdmin");
       window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
       if (isAdmin) {
-        const adminButton = document.querySelector('.nav-item[data-view="administracion"]');
-        if (adminButton) {
-          // El acceso de administración está oculto en la navegación normal.
-          // Se revela solo durante la activación autorizada de esta solicitud.
-          adminButton.hidden = false;
-          window.setTimeout(() => adminButton.click(), 0);
-        } else {
-          setFeedback("No se encontró el panel de administración en esta versión de SPORTSLAB.", "error");
-        }
+        const openPanel = () => {
+          if (typeof window.SPORTSLAB_OPEN_ADMIN === "function") {
+            const opened = window.SPORTSLAB_OPEN_ADMIN();
+            if (!opened) setFeedback("No se pudo abrir el panel administrativo. Recarga SPORTSLAB e inténtalo de nuevo.", "error");
+          } else {
+            setFeedback("La aplicación todavía no terminó de cargar. Recarga SPORTSLAB e inténtalo de nuevo.", "error");
+          }
+        };
+        window.setTimeout(openPanel, 0);
       } else {
         setFeedback("Esta cuenta no tiene permisos de administración.", "error");
       }
