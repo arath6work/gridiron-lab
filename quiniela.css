@@ -440,3 +440,32 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
   .q-topbar-links { gap:12px; }
   .q-topbar-links .q-back { font-size:10px; }
 }
+
+
+/* Navegación entre semanas de la quiniela */
+.q-week-navigation {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.q-week-navigation[hidden],
+.q-week-navigation a[hidden] { display:none !important; }
+.q-week-navigation a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.q-week-navigation a:hover {
+  border-color:#aebbd0;
+  background:#f7f9fc;
+}
+@media(max-width:520px) {
+  .q-week-navigation { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .q-week-navigation a { min-width:0; padding:0 8px; font-size:10px; }
+}
