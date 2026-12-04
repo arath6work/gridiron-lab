@@ -676,3 +676,37 @@ td.sorted-column {
   .account-dialog { padding:18px; }
   .auth-password-toggle { font-size:9px; }
 }
+
+
+/* Mi cuenta: enlace de navegación con el mismo lenguaje visual que las pestañas */
+.nav-page-link {
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  min-height:100%; padding:0 24px; border:0; border-left:1px solid #e1e6ee;
+  background:#fff; color:#5c6678; text-decoration:none; font:inherit;
+  font-weight:700; white-space:nowrap;
+}
+.nav-page-link:hover { color:#17233f; background:#f8fafc; }
+.nav-page-link span { margin-right:8px; }
+@media(max-width:700px) { .nav-page-link { padding:0 12px; font-size:10px; } }
+
+/* Registro e inicio de sesión */
+.auth-mode-banner {
+  padding:13px 14px; margin:0 0 5px; border:1px solid #dce5f3;
+  border-left:4px solid #214fae; border-radius:10px; background:#f3f7ff;
+}
+.auth-mode-tag {
+  display:inline-flex; align-items:center; padding:5px 8px; border-radius:5px;
+  background:#e3ebff; color:#214fae; font-size:9px; font-weight:900; letter-spacing:1px;
+}
+#auth-form[data-mode="signup"] .auth-mode-banner { border-color:#f0d8dc; border-left-color:#d7192d; background:#fff5f6; }
+#auth-form[data-mode="signup"] .auth-mode-tag { background:#ffe3e7; color:#b8172b; }
+#auth-form[data-mode="signup"] .account-submit { background:#c91d32; }
+.auth-password-wrap { position:relative; display:flex; align-items:center; }
+.auth-password-wrap input { padding-right:76px; }
+.auth-password-toggle {
+  position:absolute; right:7px; top:50%; transform:translateY(-50%); padding:6px 8px;
+  border:0; border-radius:6px; background:#eef2f7; color:#34445e;
+  font-size:10px; font-weight:800; cursor:pointer;
+}
+.auth-confirm-wrap[hidden] { display:none !important; }
+.auth-field-hint { margin:-5px 0 2px; color:#758198; font-size:10px; line-height:1.45; }

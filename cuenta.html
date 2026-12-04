@@ -1,17 +1,35 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f5f8"><title>Mi cuenta | SPORTSLAB</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261203-account-pages-v2"><link rel="stylesheet" href="account-pages.css?v=20261203-v2"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f5f8"><title>Mi cuenta | SPORTSLAB</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261204-email-only-auth-fix-v2"><link rel="stylesheet" href="account-pages.css?v=20261204-auth-layout-fix-v2"></head>
 <body class="account-page-body">
-<header class="account-page-topbar"><a class="account-page-brand" href="index.html">SPORTS<b>LAB</b></a><nav class="account-page-tabs" aria-label="Navegación SPORTSLAB"><a href="index.html">Inicio</a><a id="account-trigger" class="account-page-account-link" href="cuenta.html" aria-current="page">Mi cuenta</a><a href="mi-quiniela.html">Mi quiniela</a></nav></header>
+<header class="account-page-topbar"><a class="account-page-brand" href="index.html">SPORTS<b>LAB</b></a><nav class="account-page-tabs" aria-label="Cuenta"><a href="cuenta.html" aria-current="page">Mi cuenta</a><a href="mi-quiniela.html">Mi quiniela</a></nav></header>
 <main class="account-page-main"><div class="account-page-heading"><p class="eyebrow">SPORTSLAB ACCOUNT</p><h1>Mi cuenta</h1><p>Administra tu acceso, consulta tu plan y gestiona tu cuenta SPORTSLAB.</p></div>
 
+  <button id="account-trigger" type="button" hidden>Mi cuenta</button>
   <dialog class="account-dialog account-page-dialog" id="account-dialog" open aria-labelledby="account-title">
     <div class="account-dialog-head"><div><p class="eyebrow">SPORTSLAB ACCOUNT</p><h2 id="account-title">Tu cuenta</h2></div><button class="account-close" type="button" data-close-account aria-label="Cerrar">×</button></div>
     <p class="account-config-note" id="account-config-note" role="status" hidden>Falta conectar Supabase.</p>
-    <form class="account-form" id="auth-form" hidden>
-      <p class="account-form-intro" id="auth-intro">Entra para consultar tu cuenta SPORTSLAB.</p>
-      <label for="auth-email">Correo electrónico</label><input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
-      <label for="auth-password">Contraseña</label><input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
-      <button class="account-submit" id="auth-submit" type="submit">Iniciar sesión</button><button class="account-mode-toggle" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear cuenta</button>
+    <form class="account-form" id="auth-form" data-mode="signin" hidden>
+      <div class="auth-mode-banner">
+        <span class="auth-mode-tag" id="auth-mode-tag">INICIAR SESIÓN</span>
+        <p class="account-form-intro" id="auth-intro">Entra para consultar tu cuenta SPORTSLAB.</p>
+      </div>
+      <label for="auth-email">Correo electrónico</label>
+      <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
+      <label for="auth-password">Contraseña</label>
+      <div class="auth-password-wrap">
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
+        <button class="auth-password-toggle" type="button" data-toggle-password="auth-password" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+      </div>
+      <div class="auth-confirm-wrap" id="auth-confirm-wrap" hidden>
+        <label for="auth-password-confirm">Confirma tu contraseña</label>
+        <div class="auth-password-wrap">
+          <input id="auth-password-confirm" name="password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Escribe nuevamente tu contraseña">
+          <button class="auth-password-toggle" type="button" data-toggle-password="auth-password-confirm" aria-label="Mostrar confirmación de contraseña" aria-pressed="false">Mostrar</button>
+        </div>
+        <p class="auth-field-hint">Las dos contraseñas deben coincidir.</p>
+      </div>
+      <button class="account-submit" id="auth-submit" type="submit">Iniciar sesión</button>
+      <button class="account-mode-toggle" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear cuenta</button>
     </form>
     <section class="account-panel" id="account-panel" hidden>
       <p class="account-user-email" id="account-user-email"></p>
@@ -24,5 +42,5 @@
     <p class="account-feedback" id="account-feedback" role="status" aria-live="polite"></p>
   </dialog>
 <p class="account-page-footer">SPORTSLAB · Gridiron Lab</p></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261130-admin-v3"></script><script src="auth.js?v=20261203-admin-redirect-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261130-admin-v3"></script><script src="auth.js?v=20261204-email-only-auth-fix-v2"></script>
 </body></html>
