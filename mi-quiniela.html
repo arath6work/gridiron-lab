@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f5f8">
   <title>Mi quiniela | SPORTSLAB</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261204-nav-layout-fix-v1"><link rel="stylesheet" href="account-pages.css?v=20261204-nav-layout-fix-v1">
+  <link rel="stylesheet" href="styles.css?v=20261204-nav-layout-fix-v1"><link rel="stylesheet" href="account-pages.css?v=20261204-quiniela-layout-fix-v1">
 </head>
 <body class="account-page-body" data-page="quiniela">
   <header class="account-page-topbar">
@@ -20,7 +20,13 @@
         <label class="account-quiniela-season-label" for="account-quiniela-season">Temporada</label>
         <select id="account-quiniela-season" class="account-quiniela-season"><option value="">Cargando…</option></select>
         <div class="account-quiniela-metrics" id="account-quiniela-metrics"><p>Cargando tus estadísticas…</p></div>
-        <div class="account-quiniela-history-wrap"><h4>Historial semanal</h4><div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div></div>
+        <div class="account-quiniela-history-wrap">
+          <div class="account-quiniela-history-heading">
+            <h4>Historial semanal</h4>
+            <a id="account-quiniela-current-link" class="account-quiniela-current-link" href="quiniela.html?type=REG&week=1">Ir a llenar quiniela <span aria-hidden="true">→</span></a>
+          </div>
+          <div id="account-quiniela-history" class="account-quiniela-history"><p>Recuperando historial…</p></div>
+        </div>
         <p class="account-quiniela-note" id="account-quiniela-note" role="status"></p>
         <a class="account-page-login-link" id="quiniela-login-link" href="cuenta.html" hidden>Inicia sesión en Mi cuenta para consultar tus estadísticas →</a>
       </div>
