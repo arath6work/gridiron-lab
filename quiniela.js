@@ -27,7 +27,13 @@
       const awayCode=escapeHtml(g.away), homeCode=escapeHtml(g.home);
       const date=g.gameday?new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short"}).format(new Date(g.gameday+"T12:00:00")):"";
       const option=(side,code,name,abbr,fullName)=>'<label class="q-list-team '+(pick===side?"selected":"")+' q-'+side+'"><input type="radio" name="pick-'+escapeHtml(key)+'" value="'+side+'" data-key="'+escapeHtml(key)+'" '+(pick===side?"checked":"")+'><span class="q-check" aria-hidden="true">✓</span>'+logo(abbr)+'<span class="q-team-full">'+name+'</span><span class="q-team-mobile">'+escapeHtml(abbr)+'</span></label>';
-      return '<article class="q-game-row"><span class="q-game-index">'+String(i+1).padStart(2,"0")+'</span>'+option("away",awayCode,away,g.away,away)+'<span class="q-at">@</span>'+option("home",homeCode,home,g.home,home)+'<span class="q-game-date">'+escapeHtml(date)+'</span></article>';
+      const final=String(g.status||"").toUpperCase().startsWith("FINAL");
+      const awayPts=Number(g.awayPts), homePts=Number(g.homePts);
+      const hasScore=Number.isFinite(awayPts)&&Number.isFinite(homePts);
+      const winner=hasScore&&awayPts!==homePts?(awayPts>homePts?"away":"home"):"";
+      const correct=final&&winner!==""&&pick===winner;
+      const result=correct?'<span class="q-result-check" aria-label="Pronóstico acertado" title="Pronóstico acertado">✓</span>':"";
+      return '<article class="q-game-row"><span class="q-game-index">'+String(i+1).padStart(2,"0")+'</span>'+option("away",awayCode,away,g.away,away)+'<span class="q-at">@</span>'+option("home",homeCode,home,g.home,home)+'<span class="q-game-date">'+escapeHtml(date)+'</span><span class="q-game-result">'+result+'</span></article>';
     }).join("");
     updateProgress();
   };
