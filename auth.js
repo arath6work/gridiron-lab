@@ -136,7 +136,14 @@
       window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
       if (isAdmin) {
         const adminButton = document.querySelector('.nav-item[data-view="administracion"]');
-        if (adminButton) window.setTimeout(() => adminButton.click(), 0);
+        if (adminButton) {
+          // El acceso de administración está oculto en la navegación normal.
+          // Se revela solo durante la activación autorizada de esta solicitud.
+          adminButton.hidden = false;
+          window.setTimeout(() => adminButton.click(), 0);
+        } else {
+          setFeedback("No se encontró el panel de administración en esta versión de SPORTSLAB.", "error");
+        }
       } else {
         setFeedback("Esta cuenta no tiene permisos de administración.", "error");
       }
