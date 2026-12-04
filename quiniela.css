@@ -469,3 +469,55 @@ body.quiniela-page{margin:0;background:var(--q-bg);color:var(--q-ink);font-famil
   .q-week-navigation { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .q-week-navigation a { min-width:0; padding:0 8px; font-size:10px; }
 }
+
+
+/* Columna independiente de aciertos: solo muestra ✓ en picks correctos ya finalizados. */
+.q-game-row {
+  grid-template-columns: 34px minmax(0,1fr) 34px minmax(0,1fr) 34px;
+}
+.q-game-result {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  background:#fff;
+  border-left:1px solid #e5eaf0;
+}
+.q-result-check {
+  display:grid;
+  place-items:center;
+  width:21px;
+  height:21px;
+  border-radius:50%;
+  background:#e8f5ed;
+  color:#16834a;
+  font-size:15px;
+  line-height:1;
+  font-weight:1000;
+}
+@media(max-width:700px) {
+  .q-game-row {
+    grid-template-columns:20px minmax(0,1fr) 18px minmax(0,1fr) 26px;
+  }
+  .q-game-result { border-left:1px solid #e5eaf0; }
+  .q-result-check {
+    width:17px;
+    height:17px;
+    font-size:12px;
+  }
+}
+
+/* La vista de captura conserva la columna blanca de aciertos al extremo derecho. */
+.q-capture-mode .q-game-row {
+  grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 36px;
+}
+@media(max-width:700px) {
+  .q-capture-mode .q-game-row {
+    grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 26px;
+  }
+  .q-capture-mode .q-result-check {
+    width:16px;
+    height:16px;
+    font-size:11px;
+  }
+}
