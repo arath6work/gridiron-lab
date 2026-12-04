@@ -303,7 +303,7 @@ td.sorted-column {
 
 /* SPORTSLAB account and authentication UI */
 .top-actions{display:flex;align-items:center;gap:16px}
-.account-trigger{display:inline-flex;align-items:center;text-decoration:none;border:1px solid #d2d9e2;background:#fff;color:#17233f;border-radius:7px;padding:9px 14px;font-size:11px;font-weight:800;letter-spacing:.2px}
+.account-trigger{border:1px solid #d2d9e2;background:#fff;color:#17233f;border-radius:7px;padding:9px 14px;font-size:11px;font-weight:800;letter-spacing:.2px}
 .account-trigger:hover{border-color:#2f68d8;color:#214fae}
 .account-dialog{width:min(440px,calc(100vw - 28px));max-width:none;border:1px solid #d8dee8;border-radius:16px;padding:24px;background:#fff;color:#17202d;box-shadow:0 24px 80px #0b163055}
 .account-dialog::backdrop{background:#07111dcc;backdrop-filter:blur(3px)}
@@ -564,41 +564,115 @@ td.sorted-column {
   text-align:inherit!important;
 }
 
-/* Mi quiniela: resumen personal dentro de Cuenta */
-.account-quiniela-open{display:block;width:100%;margin:14px 0 8px;padding:11px 13px;border:1px solid #cbd7e8;border-radius:8px;background:#f4f7fc;color:#214fae;font-size:12px;font-weight:850;text-align:left;cursor:pointer}
-.account-quiniela-open:hover{border-color:#9bb4e4;background:#edf3ff}
-.account-quiniela-panel{margin:12px 0;padding:13px;border:1px solid #e0e6ee;border-radius:10px;background:#fbfcfe}
-.account-quiniela-panel[hidden],.account-quiniela-open[hidden]{display:none!important}
-.account-quiniela-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.account-quiniela-eyebrow{margin:0 0 3px;color:#2454b6;font-size:8px;font-weight:900;letter-spacing:1.2px}
-.account-quiniela-heading h3{margin:0;color:#17233f;font-size:22px}
-.account-quiniela-back{border:0;background:transparent;color:#2454b6;font-size:10px;font-weight:800;cursor:pointer}
-.account-quiniela-season-label{display:block;margin-bottom:5px;color:#667085;font-size:9px;font-weight:800}
-.account-quiniela-season{width:100%;min-height:36px;padding:7px 9px;border:1px solid #d4dce7;border-radius:7px;background:#fff;color:#263548;font:inherit;font-size:11px}
-.account-quiniela-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
-.account-quiniela-stat{min-width:0;padding:10px;border:1px solid #e3e8ef;border-radius:8px;background:#fff}
-.account-quiniela-stat span{display:block;color:#718096;font-size:9px;line-height:1.35}
-.account-quiniela-stat strong{display:block;margin-top:5px;color:#17233f;font-size:22px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
-.account-quiniela-footnote{grid-column:1/-1;margin:1px 0 0;color:#7b8797;font-size:9px;line-height:1.45}
-.account-quiniela-history-wrap{margin-top:15px}
-.account-quiniela-history-wrap h4{margin:0 0 8px;color:#263548;font-size:11px}
-.account-quiniela-table{overflow:hidden;border:1px solid #e3e8ef;border-radius:8px;background:#fff}
-.account-quiniela-table-head,.account-quiniela-table-row{display:grid;grid-template-columns:minmax(0,1.25fr) .7fr .8fr .55fr;align-items:center;gap:5px;padding:9px 7px}
-.account-quiniela-table-head{background:#f3f6fa;color:#718096;font-size:7px;font-weight:900;letter-spacing:.4px}
-.account-quiniela-table-row{border-top:1px solid #edf0f4;color:#59677b;font-size:9px;font-variant-numeric:tabular-nums}
-.account-quiniela-table-row strong{color:#263548;font-weight:850}
-.account-quiniela-table-row>*:not(:first-child),.account-quiniela-table-head>*:not(:first-child){text-align:center}
-.account-quiniela-empty,.account-quiniela-metrics>p{grid-column:1/-1;margin:0;padding:12px;color:#718096;font-size:10px;line-height:1.5;text-align:center}
-.account-quiniela-note{margin:9px 0 0;color:#718096;font-size:9px;line-height:1.5}
-@media(max-width:390px){.account-quiniela-panel{padding:10px}.account-quiniela-stat{padding:8px}.account-quiniela-stat strong{font-size:19px}.account-quiniela-table-head,.account-quiniela-table-row{grid-template-columns:minmax(0,1.1fr) .65fr .8fr .5fr;padding:8px 5px;font-size:8px}}
 
-
-/* Navegación principal: enlaces a páginas independientes. Cuenta queda fija al extremo derecho. */
-.sidebar{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.sidebar::-webkit-scrollbar{display:none}
-.nav-page-link{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 18px;white-space:nowrap;text-decoration:none;text-align:center;color:#505864;font-size:12px;font-weight:650;border-bottom:3px solid transparent;background:#fff}
-.nav-page-link:hover{background:#fff5f5;color:var(--gold)}
-.nav-page-link span{font-size:16px}
-.nav-page-quiniela{order:0}
-.nav-page-account{position:sticky;right:0;z-index:8;margin-left:auto;box-shadow:-10px 0 14px -10px #18233355;border-left:1px solid #e5e8ed}
-@media(max-width:700px){.nav-page-link{padding:9px 10px;font-size:10px;gap:6px;border-radius:6px}.nav-page-link span{font-size:13px}.nav-page-account{border-radius:6px;box-shadow:-9px 0 12px -9px #18233366}}
+/* SPORTSLAB Auth: distinguir claramente registro e inicio de sesión */
+.auth-mode-banner {
+  padding:13px 14px;
+  margin:0 0 5px;
+  border:1px solid #dce5f3;
+  border-left:4px solid #214fae;
+  border-radius:10px;
+  background:#f3f7ff;
+}
+.auth-mode-tag {
+  display:inline-flex;
+  align-items:center;
+  padding:5px 8px;
+  border-radius:5px;
+  background:#e3ebff;
+  color:#214fae;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+#auth-form[data-mode="signup"] .auth-mode-banner {
+  border-color:#f0d8dc;
+  border-left-color:#d7192d;
+  background:#fff5f6;
+}
+#auth-form[data-mode="signup"] .auth-mode-tag {
+  background:#ffe3e7;
+  color:#b8172b;
+}
+#auth-form[data-mode="signup"] .account-submit {
+  background:#c91d32;
+}
+#auth-form[data-mode="signup"] .account-submit:hover {
+  background:#a91628;
+}
+.auth-field-hint {
+  margin:-5px 0 2px;
+  color:#758198;
+  font-size:10px;
+  line-height:1.45;
+}
+.auth-password-wrap {
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.auth-password-wrap input {
+  padding-right:76px;
+}
+.auth-password-toggle {
+  position:absolute;
+  right:7px;
+  top:50%;
+  transform:translateY(-50%);
+  padding:6px 8px;
+  border:0;
+  border-radius:6px;
+  background:#eef2f7;
+  color:#34445e;
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+.auth-password-toggle:hover { background:#e2e9f2; }
+.auth-confirm-wrap[hidden], .auth-otp-step[hidden] { display:none !important; }
+.auth-otp-step {
+  display:grid;
+  gap:10px;
+  padding:16px;
+  border:1px solid #f0d8dc;
+  border-radius:12px;
+  background:#fff8f8;
+}
+.auth-otp-step h3 {
+  margin:0;
+  color:#17233f;
+  font-size:20px;
+}
+.auth-otp-step p {
+  margin:0;
+  color:#667085;
+  font-size:12px;
+  line-height:1.5;
+}
+.auth-otp-step label {
+  margin-top:4px;
+  color:#344054;
+  font-size:11px;
+  font-weight:800;
+}
+.auth-otp-step input {
+  width:100%;
+  padding:13px;
+  border:1px solid #cfd7e2;
+  border-radius:8px;
+  background:#fff;
+  color:#17202d;
+  font:inherit;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:5px;
+  text-align:center;
+}
+.auth-mode-tag-signup {
+  background:#ffe3e7;
+  color:#b8172b;
+}
+@media(max-width:480px) {
+  .account-dialog { padding:18px; }
+  .auth-password-toggle { font-size:9px; }
+}

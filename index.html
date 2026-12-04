@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="SPORTSLAB: análisis, estadísticas y tendencias de NFL en Gridiron Lab.">
   <title>SPORTSLAB | Gridiron Lab — NFL Analytics</title>
-  <link rel="stylesheet" href="styles.css?v=20261203-account-pages-v2">
+  <link rel="stylesheet" href="styles.css?v=20261204-email-phone-auth-v1">
   <link rel="stylesheet" href="comparator.css?v=20261202-mobile-overflow-fix-v3">
   <link rel="stylesheet" href="quiniela.css?v=20261203-results-v1">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -222,7 +222,7 @@
   <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
     <div class="account-dialog-head">
       <div>
-        <p class="eyebrow">SPORTSLAB ACCOUNT</p>
+        <p class="eyebrow" id="account-eyebrow">SPORTSLAB ACCESS</p>
         <h2 id="account-title">Tu cuenta</h2>
       </div>
       <button class="account-close" type="button" data-close-account aria-label="Cerrar">×</button>
@@ -232,15 +232,45 @@
       El acceso con cuenta está preparado, pero falta conectar el proyecto Supabase. Las estadísticas públicas siguen disponibles.
     </p>
 
-    <form class="account-form" id="auth-form" hidden>
-      <p class="account-form-intro" id="auth-intro">Entra para consultar tu cuenta SPORTSLAB.</p>
-      <label for="auth-email">Correo electrónico</label>
-      <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
+    <form class="account-form" id="auth-form" data-mode="signin" hidden>
+      <div class="auth-mode-banner" id="auth-mode-banner">
+        <span class="auth-mode-tag" id="auth-mode-tag">INICIAR SESIÓN</span>
+        <p class="account-form-intro" id="auth-intro">Entra a SPORTSLAB con tu correo o celular.</p>
+      </div>
+
+      <label for="auth-identifier">Correo electrónico o celular</label>
+      <input id="auth-identifier" name="identifier" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="tu@correo.com o 10 dígitos" aria-describedby="auth-identifier-hint">
+      <p class="auth-field-hint" id="auth-identifier-hint">Puedes usar tu correo o tu número celular mexicano de 10 dígitos.</p>
+
       <label for="auth-password">Contraseña</label>
-      <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
+      <div class="auth-password-wrap">
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
+        <button class="auth-password-toggle" type="button" data-toggle-password="auth-password" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+      </div>
+
+      <div class="auth-confirm-wrap" id="auth-confirm-wrap" hidden>
+        <label for="auth-password-confirm">Confirma tu contraseña</label>
+        <div class="auth-password-wrap">
+          <input id="auth-password-confirm" name="password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Escribe nuevamente tu contraseña">
+          <button class="auth-password-toggle" type="button" data-toggle-password="auth-password-confirm" aria-label="Mostrar confirmación de contraseña" aria-pressed="false">Mostrar</button>
+        </div>
+        <p class="auth-field-hint">Las dos contraseñas deben coincidir.</p>
+      </div>
+
       <button class="account-submit" id="auth-submit" type="submit">Iniciar sesión</button>
       <button class="account-mode-toggle" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear cuenta</button>
     </form>
+
+    <section class="auth-otp-step" id="auth-otp-step" hidden aria-labelledby="auth-otp-title">
+      <span class="auth-mode-tag auth-mode-tag-signup">VERIFICACIÓN DE CELULAR</span>
+      <h3 id="auth-otp-title">Confirma tu número</h3>
+      <p>Enviamos un código por SMS. Escríbelo para activar tu cuenta.</p>
+      <label for="auth-otp-code">Código de 6 dígitos</label>
+      <input id="auth-otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+      <button class="account-submit" id="auth-otp-submit" type="button">Verificar y crear cuenta</button>
+      <button class="account-mode-toggle" id="auth-otp-resend" type="button">Reenviar código</button>
+      <button class="account-mode-toggle" id="auth-otp-back" type="button">Volver</button>
+    </section>
 
     <section class="account-panel" id="account-panel" hidden>
       <p class="account-user-email" id="account-user-email"></p>
@@ -310,7 +340,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261130-admin-v3"></script>
-  <script src="auth.js?v=20261204-admin-deeplink-v3"></script>
+  <script src="auth.js?v=20261204-email-phone-auth-v1"></script>
   <script src="quiniela-stats.js?v=20261203-v1"></script>
   <script src="app.js?v=20261204-admin-deeplink-v3"></script>
   <script src="comparator.js?v=20261202-selector-sync-fix-v2"></script>

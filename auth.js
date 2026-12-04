@@ -11,6 +11,14 @@
   const giftInput = $("#account-gift-code");
   const giftSubmit = $("#account-gift-submit");
   const feedback = $("#account-feedback");
+  const identifierInput = $("#auth-identifier");
+  const passwordInput = $("#auth-password");
+  const confirmWrap = $("#auth-confirm-wrap");
+  const confirmInput = $("#auth-password-confirm");
+  const otpStep = $("#auth-otp-step");
+  const otpInput = $("#auth-otp-code");
+  const accountTitle = $("#account-title");
+  const accountEyebrow = $("#account-eyebrow");
 
   if (!dialog || !trigger || !form || !feedback) return;
 
@@ -27,6 +35,7 @@
   let busy = false;
   let currentUser = null;
   let currentAccess = null;
+  let pendingPhone = null;
 
   const setAdminEntry = (allowed) => {
     const menuItem = document.querySelector('.nav-item[data-view="administracion"]');
@@ -53,6 +62,32 @@
     feedback.dataset.kind = kind;
   };
 
+  const setPasswordVisibility = (inputId, visible) => {
+    const input = document.getElementById(inputId);
+    const button = document.querySelector(`[data-toggle-password="${inputId}"]`);
+    if (!input || !button) return;
+    input.type = visible ? "text" : "password";
+    button.textContent = visible ? "Ocultar" : "Mostrar";
+    button.setAttribute("aria-pressed", visible ? "true" : "false");
+    button.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+  };
+
+  const normalizeIdentifier = (raw) => {
+    const value = String(raw || "").trim();
+    if (value.includes("@")) {
+      const email = value.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error("Escribe un correo electrónico válido.");
+      }
+      return { kind: "email", value: email };
+    }
+    const digits = value.replace(/[\s().-]/g, "");
+    if (!/^\d{10}$/.test(digits)) {
+      throw new Error("Escribe un correo válido o un celular mexicano de exactamente 10 dígitos.");
+    }
+    return { kind: "phone", value: `+52${digits}` };
+  };
+
   const setBusy = (value) => {
     busy = value;
     const submit = $("#auth-submit");
@@ -67,16 +102,32 @@
   const setMode = (nextMode) => {
     mode = nextMode === "signup" ? "signup" : "signin";
     const intro = $("#auth-intro");
-    const password = $("#auth-password");
     const toggle = $("#auth-mode-toggle");
-    intro.textContent = mode === "signup"
-      ? "Crea tu cuenta SPORTSLAB con correo y contraseña."
-      : "Entra para consultar tu cuenta SPORTSLAB.";
-    password.autocomplete = mode === "signup" ? "new-password" : "current-password";
-    $("#auth-submit").textContent = mode === "signup" ? "Crear cuenta" : "Iniciar sesión";
-    toggle.textContent = mode === "signup"
+    const isSignup = mode === "signup";
+
+    form.dataset.mode = mode;
+    intro.textContent = isSignup
+      ? "Crea tu cuenta con correo electrónico o celular y establece tu contraseña."
+      : "Entra a SPORTSLAB con tu correo electrónico o celular.";
+    if (accountTitle) accountTitle.textContent = isSignup ? "Crear cuenta" : "Iniciar sesión";
+    if (accountEyebrow) accountEyebrow.textContent = isSignup ? "NUEVA CUENTA SPORTSLAB" : "SPORTSLAB ACCESS";
+    $("#auth-mode-tag").textContent = isSignup ? "REGISTRO DE CUENTA" : "INICIAR SESIÓN";
+    confirmWrap.hidden = !isSignup;
+    confirmInput.required = isSignup;
+    confirmInput.value = "";
+    passwordInput.autocomplete = isSignup ? "new-password" : "current-password";
+    if (identifierInput) {
+      identifierInput.autocomplete = isSignup ? "username" : "username";
+      identifierInput.placeholder = "tu@correo.com o 10 dígitos";
+    }
+    $("#auth-submit").textContent = isSignup ? "Crear cuenta" : "Iniciar sesión";
+    toggle.textContent = isSignup
       ? "¿Ya tienes cuenta? Iniciar sesión"
       : "¿No tienes cuenta? Crear cuenta";
+    otpStep.hidden = true;
+    form.hidden = !configured;
+    setPasswordVisibility("auth-password", false);
+    setPasswordVisibility("auth-password-confirm", false);
     setFeedback("");
   };
 
@@ -87,6 +138,8 @@
     accountPanel.hidden = true;
     if (giftForm) giftForm.hidden = true;
     form.hidden = !configured;
+    otpStep.hidden = true;
+    pendingPhone = null;
     configNote.hidden = configured;
     if (!configured) {
       configNote.textContent = "El acceso con cuenta está preparado, pero falta conectar Supabase. Las estadísticas públicas siguen disponibles.";
@@ -100,11 +153,15 @@
     currentUser = user;
     currentAccess = access;
     trigger.textContent = "Mi cuenta";
+    if (accountTitle) accountTitle.textContent = "Tu cuenta";
+    if (accountEyebrow) accountEyebrow.textContent = "SPORTSLAB ACCOUNT";
     form.hidden = true;
+    otpStep.hidden = true;
+    pendingPhone = null;
     configNote.hidden = true;
     accountPanel.hidden = false;
 
-    $("#account-user-email").textContent = user.email || "Cuenta SPORTSLAB";
+    $("#account-user-email").textContent = user.email || user.phone || "Cuenta SPORTSLAB";
     const verified = access && typeof access.isPremium === "boolean";
     const isPremium = verified && access.isPremium === true;
     const isAdmin = verified && access.isAdmin === true;
@@ -202,19 +259,96 @@
     setMode(mode === "signin" ? "signup" : "signin");
   });
 
+  dialog.querySelectorAll("[data-toggle-password]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const inputId = button.dataset.togglePassword;
+      const input = document.getElementById(inputId);
+      setPasswordVisibility(inputId, input?.type === "password");
+    });
+  });
+
+  $("#auth-otp-back")?.addEventListener("click", () => {
+    otpStep.hidden = true;
+    form.hidden = false;
+    otpInput.value = "";
+    setFeedback("Puedes revisar tu número antes de solicitar otro código.", "info");
+  });
+
+  $("#auth-otp-resend")?.addEventListener("click", async () => {
+    if (!client || !pendingPhone || busy) return;
+    setBusy(true);
+    try {
+      const { error } = await client.auth.resend({ type: "sms", phone: pendingPhone });
+      if (error) throw error;
+      setFeedback("Te enviamos un nuevo código por SMS.", "success");
+    } catch (error) {
+      setFeedback(error?.message || "No se pudo reenviar el código.", "error");
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  $("#auth-otp-submit")?.addEventListener("click", async () => {
+    if (!client || !pendingPhone || busy) return;
+    const token = String(otpInput.value || "").trim();
+    if (!/^\d{6}$/.test(token)) {
+      setFeedback("Escribe el código SMS de 6 dígitos.", "error");
+      otpInput.focus();
+      return;
+    }
+    setBusy(true);
+    $("#auth-otp-submit").disabled = true;
+    try {
+      const { data, error } = await client.auth.verifyOtp({
+        phone: pendingPhone,
+        token,
+        type: "sms"
+      });
+      if (error) throw error;
+      otpStep.hidden = true;
+      if (data.user) {
+        await refreshAccount(data.user);
+        setFeedback("¡Número verificado y cuenta creada correctamente!", "success");
+      } else {
+        throw new Error("El código se verificó, pero no recibimos la cuenta. Intenta iniciar sesión.");
+      }
+    } catch (error) {
+      setFeedback(error?.message || "No se pudo verificar el código.", "error");
+    } finally {
+      setBusy(false);
+      $("#auth-otp-submit").disabled = false;
+    }
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!client || busy) return;
 
-    const email = $("#auth-email").value.trim().toLowerCase();
-    const password = $("#auth-password").value;
+    let identifier;
+    try {
+      identifier = normalizeIdentifier(identifierInput.value);
+    } catch (error) {
+      setFeedback(error.message, "error");
+      identifierInput.focus();
+      return;
+    }
 
-    if (!email || !password) {
-      setFeedback("Escribe tu correo y contraseña.", "error");
+    const password = passwordInput.value;
+    const confirmation = confirmInput.value;
+
+    if (!password) {
+      setFeedback("Escribe tu contraseña.", "error");
+      passwordInput.focus();
       return;
     }
     if (password.length < 8) {
       setFeedback("La contraseña debe tener al menos 8 caracteres.", "error");
+      passwordInput.focus();
+      return;
+    }
+    if (mode === "signup" && password !== confirmation) {
+      setFeedback("Las contraseñas no coinciden. Revísalas e inténtalo de nuevo.", "error");
+      confirmInput.focus();
       return;
     }
 
@@ -222,18 +356,34 @@
     setFeedback("");
     try {
       if (mode === "signup") {
-        const { data, error } = await client.auth.signUp({ email, password });
+        const credentials = { password };
+        if (identifier.kind === "email") credentials.email = identifier.value;
+        else credentials.phone = identifier.value;
+
+        const { data, error } = await client.auth.signUp(credentials);
         if (error) throw error;
 
         if (data.session && data.user) {
           await refreshAccount(data.user);
           setFeedback("Cuenta creada correctamente.", "success");
+        } else if (identifier.kind === "phone" && data.user) {
+          pendingPhone = identifier.value;
+          form.hidden = true;
+          otpStep.hidden = false;
+          otpInput.value = "";
+          setFeedback(`Enviamos un código SMS al número terminado en ${identifier.value.slice(-4)}.`, "success");
+          otpInput.focus();
         } else {
           setMode("signin");
+          identifierInput.value = identifier.value;
           setFeedback("Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.", "success");
         }
       } else {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        const credentials = { password };
+        if (identifier.kind === "email") credentials.email = identifier.value;
+        else credentials.phone = identifier.value;
+
+        const { data, error } = await client.auth.signInWithPassword(credentials);
         if (error) throw error;
         if (data.user) {
           await refreshAccount(data.user);
@@ -241,7 +391,16 @@
         }
       }
     } catch (error) {
-      const message = error && error.message ? error.message : "No se pudo completar la operación.";
+      const rawMessage = error && error.message ? error.message : "";
+      const lower = rawMessage.toLowerCase();
+      let message = rawMessage || "No se pudo completar la operación.";
+      if (lower.includes("phone") && (lower.includes("disabled") || lower.includes("provider") || lower.includes("not enabled"))) {
+        message = "El acceso por celular aún no está habilitado en Supabase. Activa Phone y configura un proveedor SMS para continuar.";
+      } else if (lower.includes("sms") && (lower.includes("provider") || lower.includes("not configured"))) {
+        message = "Supabase todavía no tiene configurado el proveedor SMS. Configúralo en Authentication para enviar códigos.";
+      } else if (lower.includes("user already registered") || lower.includes("already been registered")) {
+        message = "Ese correo o celular ya tiene una cuenta. Prueba iniciar sesión.";
+      }
       setFeedback(message, "error");
     } finally {
       setBusy(false);
