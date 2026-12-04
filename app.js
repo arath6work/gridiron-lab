@@ -86,7 +86,11 @@ const views = {
   nav.type='button';
   nav.dataset.view='comparador';
   nav.innerHTML='<span>⇄</span> Comparador de equipos';
-  sidebar.appendChild(nav);
+  const adminNav = sidebar.querySelector('.nav-item[data-view="administracion"]');
+  const accountLink = sidebar.querySelector('.nav-page-account');
+  const insertionPoint = adminNav || accountLink;
+  if(insertionPoint) sidebar.insertBefore(nav, insertionPoint);
+  else sidebar.appendChild(nav);
  }
  if(main&&!document.getElementById('view-comparador')){
   const view=document.createElement('section');

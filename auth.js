@@ -129,25 +129,7 @@
     setAdminEntry(isAdmin);
     publishAuthState();
 
-    const openAdminRequested = new URLSearchParams(window.location.search).get("openAdmin") === "1";
-    if (openAdminRequested) {
-      const cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete("openAdmin");
-      window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-      if (isAdmin) {
-        const openPanel = () => {
-          if (typeof window.SPORTSLAB_OPEN_ADMIN === "function") {
-            const opened = window.SPORTSLAB_OPEN_ADMIN();
-            if (!opened) setFeedback("No se pudo abrir el panel administrativo. Recarga SPORTSLAB e inténtalo de nuevo.", "error");
-          } else {
-            setFeedback("La aplicación todavía no terminó de cargar. Recarga SPORTSLAB e inténtalo de nuevo.", "error");
-          }
-        };
-        window.setTimeout(openPanel, 0);
-      } else {
-        setFeedback("Esta cuenta no tiene permisos de administración.", "error");
-      }
-    }
+
   };
 
   const refreshAccount = async (user) => {
@@ -159,6 +141,33 @@
         throw new Error("Respuesta de cuenta no válida.");
       }
       showSignedIn(user, data.access);
+
+      const openAdminRequested = new URLSearchParams(window.location.search).get("openAdmin") === "1";
+      if (openAdminRequested) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("openAdmin");
+        window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+
+        if (data.access.isAdmin !== true) {
+          setFeedback("Esta cuenta no tiene permisos de administración.", "error");
+        } else {
+          const openVerifiedAdminPanel = (attempt = 0) => {
+            const openerReady = typeof window.SPORTSLAB_OPEN_ADMIN === "function";
+            const adminReady = Boolean(window.SPORTSLAB_ADMIN?.refresh);
+            if (openerReady && adminReady) {
+              const opened = window.SPORTSLAB_OPEN_ADMIN();
+              if (!opened) setFeedback("No se pudo abrir el panel administrativo. Recarga SPORTSLAB e inténtalo de nuevo.", "error");
+              return;
+            }
+            if (attempt < 40) {
+              window.setTimeout(() => openVerifiedAdminPanel(attempt + 1), 100);
+            } else {
+              setFeedback("El panel administrativo no terminó de cargar. Recarga SPORTSLAB e inténtalo de nuevo.", "error");
+            }
+          };
+          window.setTimeout(() => openVerifiedAdminPanel(), 0);
+        }
+      }
       return true;
     } catch (error) {
       console.error("SPORTSLAB account status error:", error);
